@@ -34,5 +34,6 @@
 
 ## 2:50 – 3:00 · Honesty slide
 - "Physics-based CAN IDS is not new (SAID, Intel's patent). Our contribution is an open, reproducible
-  attack-vs-fault pipeline with benign look-alikes and an honest stealth analysis: an attacker who keeps
-  *all* related signals consistent (A3+) largely evades. Numbers are in `docs/results/results_summary.md`."
+  attack-vs-fault pipeline with benign look-alikes and an honest stealth analysis: an attacker who keeps the
+  related signals consistent (A3+) is still flagged, but mostly mis-labelled as a fault — and an attacker who
+  controls *every* related signal can beat physics checks. Numbers: `docs/results/results_summary.md`."

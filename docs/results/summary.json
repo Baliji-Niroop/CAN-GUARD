@@ -1,0 +1,599 @@
+{
+ "profile": "full",
+ "split": "test",
+ "calibration_margin": 2.5,
+ "main": [
+  {
+   "system": "timing_only",
+   "recall_all": 0.2689075630252101,
+   "recall_attack": 0.49166666666666664,
+   "recall_fault": 0.0423728813559322,
+   "event_precision": 1.0,
+   "f1_detection": 0.423841059602649,
+   "fa_per_h_normal": 0.0,
+   "fa_events_normal": 0,
+   "normal_hours": 3.438527777777778,
+   "ttd_median_s": -0.03349999999998943,
+   "ttd_p95_s": 0.0542499999999999,
+   "macro_f1_4class": 0.257174638487208,
+   "attack_vs_fault_macro_f1": 0.5964137931034483,
+   "benign_attack_rate": 0.0967741935483871,
+   "culprit_top1_single": NaN,
+   "culprit_top3_single": NaN,
+   "culprit_set_single": NaN
+  },
+  {
+   "system": "physics_only",
+   "recall_all": 0.8529411764705882,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7966101694915254,
+   "event_precision": 0.9797047970479705,
+   "f1_detection": 0.9119388842828379,
+   "fa_per_h_normal": 0.2908221380274181,
+   "fa_events_normal": 1,
+   "normal_hours": 3.438527777777778,
+   "ttd_median_s": 0.2079999999999984,
+   "ttd_p95_s": 11.719699999999994,
+   "macro_f1_4class": 0.22083803786819978,
+   "attack_vs_fault_macro_f1": 0.6097793211605242,
+   "benign_attack_rate": 0.16451612903225807,
+   "culprit_top1_single": 0.7467532467532467,
+   "culprit_top3_single": 0.935064935064935,
+   "culprit_set_single": 0.922077922077922
+  },
+  {
+   "system": "canguard_dt",
+   "recall_all": 0.8529411764705882,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7966101694915254,
+   "event_precision": 0.9797047970479705,
+   "f1_detection": 0.9119388842828379,
+   "fa_per_h_normal": 0.2908221380274181,
+   "fa_events_normal": 1,
+   "normal_hours": 3.438527777777778,
+   "ttd_median_s": 0.2079999999999984,
+   "ttd_p95_s": 11.719699999999994,
+   "macro_f1_4class": 0.614722708928676,
+   "attack_vs_fault_macro_f1": 0.6862295508504895,
+   "benign_attack_rate": 0.016129032258064516,
+   "culprit_top1_single": 0.7467532467532467,
+   "culprit_top3_single": 0.935064935064935,
+   "culprit_set_single": 0.922077922077922
+  },
+  {
+   "system": "canguard_rf",
+   "recall_all": 0.8529411764705882,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7966101694915254,
+   "event_precision": 0.9797047970479705,
+   "f1_detection": 0.9119388842828379,
+   "fa_per_h_normal": 0.2908221380274181,
+   "fa_events_normal": 1,
+   "normal_hours": 3.438527777777778,
+   "ttd_median_s": 0.2079999999999984,
+   "ttd_p95_s": 11.719699999999994,
+   "macro_f1_4class": 0.7454903753632568,
+   "attack_vs_fault_macro_f1": 0.7384379113646335,
+   "benign_attack_rate": 0.0032258064516129032,
+   "culprit_top1_single": 0.7467532467532467,
+   "culprit_top3_single": 0.935064935064935,
+   "culprit_set_single": 0.922077922077922
+  },
+  {
+   "system": "ml_only",
+   "recall_all": 0.6722689075630253,
+   "recall_attack": 0.6583333333333333,
+   "recall_fault": 0.6864406779661016,
+   "event_precision": 0.933206106870229,
+   "f1_detection": 0.7815324989261919,
+   "fa_per_h_normal": 2.0357549661919263,
+   "fa_events_normal": 7,
+   "normal_hours": 3.438527777777778,
+   "ttd_median_s": 0.182500000000001,
+   "ttd_p95_s": 29.97894999999998,
+   "macro_f1_4class": 0.5473791905588998,
+   "attack_vs_fault_macro_f1": 0.6638836772983114,
+   "benign_attack_rate": 0.025806451612903226,
+   "culprit_top1_single": NaN,
+   "culprit_top3_single": NaN,
+   "culprit_set_single": NaN
+  }
+ ],
+ "attacker_levels": [
+  {
+   "level": "A1",
+   "n": 45,
+   "recall": 0.9333333333333333,
+   "classified_attack": 0.9333333333333333,
+   "ttd_median": -0.04800000000000182,
+   "timing_only_recall": 1.0,
+   "ml_only_recall": 0.35555555555555557
+  },
+  {
+   "level": "A2",
+   "n": 61,
+   "recall": 0.8688524590163934,
+   "classified_attack": 0.5573770491803278,
+   "ttd_median": 0.13799999999999812,
+   "timing_only_recall": 0.22950819672131148,
+   "ml_only_recall": 0.8032786885245902
+  },
+  {
+   "level": "A3",
+   "n": 14,
+   "recall": 1.0,
+   "classified_attack": 0.7857142857142857,
+   "ttd_median": 0.34600000000001074,
+   "timing_only_recall": 0.0,
+   "ml_only_recall": 1.0
+  },
+  {
+   "level": "A2_single_signal",
+   "n": 43,
+   "recall": 0.8372093023255814,
+   "classified_attack": NaN,
+   "ttd_median": NaN,
+   "timing_only_recall": NaN,
+   "ml_only_recall": NaN
+  }
+ ],
+ "held_out": [
+  {
+   "system": "canguard_rf",
+   "family": "drift",
+   "n": 15,
+   "recall": 0.8,
+   "class_acc": 0.5333333333333333
+  },
+  {
+   "system": "canguard_rf",
+   "family": "ramp",
+   "n": 15,
+   "recall": 0.6666666666666666,
+   "class_acc": 0.0
+  },
+  {
+   "system": "canguard_rf",
+   "family": "replay",
+   "n": 17,
+   "recall": 0.8235294117647058,
+   "class_acc": 0.7058823529411765
+  },
+  {
+   "system": "canguard_dt",
+   "family": "drift",
+   "n": 15,
+   "recall": 0.8,
+   "class_acc": 0.5333333333333333
+  },
+  {
+   "system": "canguard_dt",
+   "family": "ramp",
+   "n": 15,
+   "recall": 0.6666666666666666,
+   "class_acc": 0.06666666666666667
+  },
+  {
+   "system": "canguard_dt",
+   "family": "replay",
+   "n": 17,
+   "recall": 0.8235294117647058,
+   "class_acc": 0.6470588235294118
+  },
+  {
+   "system": "ml_only",
+   "family": "drift",
+   "n": 15,
+   "recall": 0.8,
+   "class_acc": 0.4
+  },
+  {
+   "system": "ml_only",
+   "family": "ramp",
+   "n": 15,
+   "recall": 0.5333333333333333,
+   "class_acc": 0.26666666666666666
+  },
+  {
+   "system": "ml_only",
+   "family": "replay",
+   "n": 17,
+   "recall": 0.7647058823529411,
+   "class_acc": 0.29411764705882354
+  }
+ ],
+ "runtime": [
+  {
+   "index": "frames_processed",
+   "value": 904068.0
+  },
+  {
+   "index": "analysis_seconds",
+   "value": 0.7653407000016159
+  },
+  {
+   "index": "frames_per_second",
+   "value": 1181262.1489985979
+  },
+  {
+   "index": "classification_ms_per_event",
+   "value": 21.190907692331304
+  }
+ ],
+ "ablation_checks": [
+  {
+   "removed_check": "wheel_front_lr",
+   "recall_all": 0.8487394957983193,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.788135593220339,
+   "fa_per_h_normal": 0.0,
+   "macro_f1_4class": 0.7455348100509391,
+   "attack_vs_fault_macro_f1": 0.7441883667564602,
+   "culprit_top1_single": 0.7450980392156863
+  },
+  {
+   "removed_check": "wheel_rear_lr",
+   "recall_all": 0.8529411764705882,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7966101694915254,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7430815443212451,
+   "attack_vs_fault_macro_f1": 0.7335956844711709,
+   "culprit_top1_single": 0.7532467532467533
+  },
+  {
+   "removed_check": "wheel_axle",
+   "recall_all": 0.8529411764705882,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7966101694915254,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.74425126897485,
+   "attack_vs_fault_macro_f1": 0.7477858559153998,
+   "culprit_top1_single": 0.7467532467532467
+  },
+  {
+   "removed_check": "engine_wheel",
+   "recall_all": 0.8319327731092437,
+   "recall_attack": 0.9,
+   "recall_fault": 0.7627118644067796,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7610624172504445,
+   "attack_vs_fault_macro_f1": 0.7388855957320688,
+   "culprit_top1_single": 0.7866666666666666
+  },
+  {
+   "removed_check": "speed_accel",
+   "recall_all": 0.8529411764705882,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7966101694915254,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7180858454492909,
+   "attack_vs_fault_macro_f1": 0.7522585533601446,
+   "culprit_top1_single": 0.7402597402597403
+  },
+  {
+   "removed_check": "steer_yaw",
+   "recall_all": 0.8151260504201681,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7203389830508474,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.730246678586449,
+   "attack_vs_fault_macro_f1": 0.7350643669541308,
+   "culprit_top1_single": 0.7724137931034483
+  },
+  {
+   "removed_check": "pedal_accel",
+   "recall_all": 0.7815126050420168,
+   "recall_attack": 0.8333333333333334,
+   "recall_fault": 0.7288135593220338,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7534492458791617,
+   "attack_vs_fault_macro_f1": 0.7602627257799671,
+   "culprit_top1_single": 0.7730496453900709
+  },
+  {
+   "removed_check": "timing (all messages)",
+   "recall_all": 0.7605042016806722,
+   "recall_attack": 0.75,
+   "recall_fault": 0.7711864406779662,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7361573926064373,
+   "attack_vs_fault_macro_f1": 0.7239745158961806,
+   "culprit_top1_single": 0.7397260273972602
+  }
+ ],
+ "missing_signals": [
+  {
+   "missing": "whl_spd_fl",
+   "recall_all": 0.6974789915966386,
+   "recall_attack": 0.825,
+   "recall_fault": 0.5677966101694916,
+   "fa_per_h_normal": 0.0,
+   "macro_f1_4class": 0.781113537576337,
+   "attack_vs_fault_macro_f1": 0.6970980996404725,
+   "culprit_top1_single": 0.6016949152542372
+  },
+  {
+   "missing": "whl_spd_fr",
+   "recall_all": 0.6974789915966386,
+   "recall_attack": 0.825,
+   "recall_fault": 0.5677966101694916,
+   "fa_per_h_normal": 0.0,
+   "macro_f1_4class": 0.7351762695936679,
+   "attack_vs_fault_macro_f1": 0.6931818181818181,
+   "culprit_top1_single": 0.6016949152542372
+  },
+  {
+   "missing": "whl_spd_rl",
+   "recall_all": 0.4831932773109244,
+   "recall_attack": 0.65,
+   "recall_fault": 0.3135593220338983,
+   "fa_per_h_normal": 0.0,
+   "macro_f1_4class": 0.6218402982554301,
+   "attack_vs_fault_macro_f1": 0.6853146853146853,
+   "culprit_top1_single": 0.5569620253164557
+  },
+  {
+   "missing": "whl_spd_rr",
+   "recall_all": 0.4831932773109244,
+   "recall_attack": 0.65,
+   "recall_fault": 0.3135593220338983,
+   "fa_per_h_normal": 0.0,
+   "macro_f1_4class": 0.6218402982554301,
+   "attack_vs_fault_macro_f1": 0.6853146853146853,
+   "culprit_top1_single": 0.5569620253164557
+  },
+  {
+   "missing": "eng_rpm",
+   "recall_all": 0.726890756302521,
+   "recall_attack": 0.8,
+   "recall_fault": 0.652542372881356,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7965582186830994,
+   "attack_vs_fault_macro_f1": 0.7969047619047619,
+   "culprit_top1_single": 0.7846153846153846
+  },
+  {
+   "missing": "gear",
+   "recall_all": 0.726890756302521,
+   "recall_attack": 0.8,
+   "recall_fault": 0.652542372881356,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7965582186830994,
+   "attack_vs_fault_macro_f1": 0.7969047619047619,
+   "culprit_top1_single": 0.7846153846153846
+  },
+  {
+   "missing": "throttle_pct",
+   "recall_all": 0.7815126050420168,
+   "recall_attack": 0.8333333333333334,
+   "recall_fault": 0.7288135593220338,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7433915863164557,
+   "attack_vs_fault_macro_f1": 0.7724480842351564,
+   "culprit_top1_single": 0.7730496453900709
+  },
+  {
+   "missing": "brake_press",
+   "recall_all": 0.7815126050420168,
+   "recall_attack": 0.8333333333333334,
+   "recall_fault": 0.7288135593220338,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7124598640573905,
+   "attack_vs_fault_macro_f1": 0.767953667953668,
+   "culprit_top1_single": 0.7730496453900709
+  },
+  {
+   "missing": "steer_angle",
+   "recall_all": 0.8151260504201681,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7203389830508474,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7589675716594814,
+   "attack_vs_fault_macro_f1": 0.7458912573370404,
+   "culprit_top1_single": 0.7517241379310344
+  },
+  {
+   "missing": "accel_x",
+   "recall_all": 0.6932773109243697,
+   "recall_attack": 0.7416666666666667,
+   "recall_fault": 0.6440677966101694,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7292658309937776,
+   "attack_vs_fault_macro_f1": 0.8163836163836165,
+   "culprit_top1_single": 0.7364341085271318
+  },
+  {
+   "missing": "yaw_rate",
+   "recall_all": 0.7689075630252101,
+   "recall_attack": 0.875,
+   "recall_fault": 0.6610169491525424,
+   "fa_per_h_normal": 0.0,
+   "macro_f1_4class": 0.769004209871083,
+   "attack_vs_fault_macro_f1": 0.6935640241628758,
+   "culprit_top1_single": 0.5338345864661654
+  },
+  {
+   "missing": "msg:WheelSpeeds",
+   "recall_all": 0.20168067226890757,
+   "recall_attack": 0.36666666666666664,
+   "recall_fault": 0.03389830508474576,
+   "fa_per_h_normal": 0.0,
+   "macro_f1_4class": 0.6283402371669915,
+   "attack_vs_fault_macro_f1": 0.8005401234567902,
+   "culprit_top1_single": 0.8076923076923077
+  },
+  {
+   "missing": "msg:EngineData",
+   "recall_all": 0.6680672268907563,
+   "recall_attack": 0.6833333333333333,
+   "recall_fault": 0.652542372881356,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7910077805077805,
+   "attack_vs_fault_macro_f1": 0.7866496598639456,
+   "culprit_top1_single": 0.7795275590551181
+  },
+  {
+   "missing": "msg:Pedals",
+   "recall_all": 0.7436974789915967,
+   "recall_attack": 0.775,
+   "recall_fault": 0.711864406779661,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7134655920208303,
+   "attack_vs_fault_macro_f1": 0.7676221607576901,
+   "culprit_top1_single": 0.7794117647058824
+  },
+  {
+   "missing": "msg:Steering",
+   "recall_all": 0.7605042016806722,
+   "recall_attack": 0.8,
+   "recall_fault": 0.7203389830508474,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7671721562188094,
+   "attack_vs_fault_macro_f1": 0.7498199279711886,
+   "culprit_top1_single": 0.7272727272727273
+  },
+  {
+   "missing": "msg:Dynamics",
+   "recall_all": 0.44537815126050423,
+   "recall_attack": 0.5916666666666667,
+   "recall_fault": 0.2966101694915254,
+   "fa_per_h_normal": 0.0,
+   "macro_f1_4class": 0.6728468899521531,
+   "attack_vs_fault_macro_f1": 0.6781447062728179,
+   "culprit_top1_single": 0.5733333333333334
+  }
+ ],
+ "noise_sweep": [
+  {
+   "noise_scale": 0.5,
+   "recall_all": 0.8529411764705882,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7966101694915254,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7119247847219081,
+   "attack_vs_fault_macro_f1": 0.7451656644263649,
+   "culprit_top1_single": 0.7207792207792207
+  },
+  {
+   "noise_scale": 1.0,
+   "recall_all": 0.8529411764705882,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7966101694915254,
+   "fa_per_h_normal": 0.2908221380274181,
+   "macro_f1_4class": 0.7454903753632568,
+   "attack_vs_fault_macro_f1": 0.7384379113646335,
+   "culprit_top1_single": 0.7467532467532467
+  },
+  {
+   "noise_scale": 1.5,
+   "recall_all": 0.8571428571428571,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.8050847457627118,
+   "fa_per_h_normal": 1.4541106901370904,
+   "macro_f1_4class": 0.7872457179680181,
+   "attack_vs_fault_macro_f1": 0.739526173678251,
+   "culprit_top1_single": 0.7419354838709677
+  },
+  {
+   "noise_scale": 2.0,
+   "recall_all": 0.865546218487395,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.8220338983050848,
+   "fa_per_h_normal": 22.684126766138608,
+   "macro_f1_4class": 0.7744586005420995,
+   "attack_vs_fault_macro_f1": 0.7333785617367707,
+   "culprit_top1_single": 0.7197452229299363
+  },
+  {
+   "noise_scale": 3.0,
+   "recall_all": 0.957983193277311,
+   "recall_attack": 0.95,
+   "recall_fault": 0.9661016949152542,
+   "fa_per_h_normal": 291.6946044415003,
+   "macro_f1_4class": 0.5001416382608291,
+   "attack_vs_fault_macro_f1": 0.6716133116295895,
+   "culprit_top1_single": 0.6235955056179775
+  }
+ ],
+ "parameter_mismatch": [
+  {
+   "mismatch": "tyre_radius x0.94",
+   "recall_all": 0.9369747899159664,
+   "recall_attack": 0.9416666666666667,
+   "recall_fault": 0.9322033898305084,
+   "fa_per_h_normal": 117.4921437630769,
+   "macro_f1_4class": 0.5844918319869608,
+   "attack_vs_fault_macro_f1": 0.6280612244897958,
+   "culprit_top1_single": 0.40229885057471265
+  },
+  {
+   "mismatch": "tyre_radius x0.97",
+   "recall_all": 0.9117647058823529,
+   "recall_attack": 0.925,
+   "recall_fault": 0.8983050847457628,
+   "fa_per_h_normal": 54.96538408718202,
+   "macro_f1_4class": 0.7014813576181657,
+   "attack_vs_fault_macro_f1": 0.6715616438356165,
+   "culprit_top1_single": 0.5595238095238095
+  },
+  {
+   "mismatch": "tyre_radius x1.03",
+   "recall_all": 0.8865546218487395,
+   "recall_attack": 0.9166666666666666,
+   "recall_fault": 0.8559322033898306,
+   "fa_per_h_normal": 41.587565737920784,
+   "macro_f1_4class": 0.7270697335044753,
+   "attack_vs_fault_macro_f1": 0.7128776607919433,
+   "culprit_top1_single": 0.6134969325153374
+  },
+  {
+   "mismatch": "tyre_radius x1.06",
+   "recall_all": 0.9285714285714286,
+   "recall_attack": 0.9416666666666667,
+   "recall_fault": 0.9152542372881356,
+   "fa_per_h_normal": 98.00706051523989,
+   "macro_f1_4class": 0.6123181978024701,
+   "attack_vs_fault_macro_f1": 0.6238505747126437,
+   "culprit_top1_single": 0.3953488372093023
+  },
+  {
+   "mismatch": "final_drive x0.98",
+   "recall_all": 0.8529411764705882,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.7966101694915254,
+   "fa_per_h_normal": 21.23001607600152,
+   "macro_f1_4class": 0.7832456378424817,
+   "attack_vs_fault_macro_f1": 0.7466559657570894,
+   "culprit_top1_single": 0.7077922077922078
+  },
+  {
+   "mismatch": "final_drive x1.02",
+   "recall_all": 0.8697478991596639,
+   "recall_attack": 0.9083333333333333,
+   "recall_fault": 0.8305084745762712,
+   "fa_per_h_normal": 15.704395453480576,
+   "macro_f1_4class": 0.7810828580699428,
+   "attack_vs_fault_macro_f1": 0.7279737806053596,
+   "culprit_top1_single": 0.6518987341772152
+  }
+ ],
+ "stealth_analysis": [
+  {
+   "variant": "A3",
+   "n": 14,
+   "recall": 1.0,
+   "classified_attack": 0.7857142857142857,
+   "ttd_median_s": 0.34600000000001074,
+   "checks_firing": "pedal_accel:23, wheel_axle:11, engine_wheel:8, speed_accel:6, steer_yaw:1"
+  },
+  {
+   "variant": "A3+ (slip-aware, pedals spoofed)",
+   "n": 14,
+   "recall": 1.0,
+   "classified_attack": 0.2857142857142857,
+   "ttd_median_s": 1.7190000000000012,
+   "checks_firing": "pedal_accel:12, engine_wheel:7, speed_accel:7, steer_yaw:1, wheel_axle:1"
+  }
+ ]
+}

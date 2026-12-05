@@ -11,9 +11,9 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 | 4 Physics checks, residuals, culprit engine | [x] | 2026-12-05 | dev-holdout 0 false events in 4.0 h (budget 1/h); 8/8 single-signal spoofs localised top-1 |
 | 5 Scenario injectors + labeled dataset | [x] | 2026-12-05 | full: 1800 runs / 3258 label rows in 94 s; quick: 61 runs; 19 tests |
 | 6 Detection, segmentation, features, classifiers, baselines | [x] | 2026-12-05 | end-to-end inference + 4 baselines; leakage tests; dev numbers on val only |
-| 7 Evaluation, ablations, stress, claim ledger | [ ] | | |
+| 7 Evaluation, ablations, stress, claim ledger | [x] | 2026-12-05 | test split evaluated once (D-037; re-run after crash D-038); CLAIM_LEDGER C1–C20 |
 | 8 Dashboard | [x] | 2026-12-05 | replay / virtual-CAN stream / benign demo; 3 headless AppTest tests; manual session no errors |
-| 9 README, polish, hardware vision | [ ] | | |
+| 9 README, polish, hardware vision | [x] | 2026-12-05 | README results+limitations from artifacts; demo script; dashboard doc |
 | 10 Full audit | [ ] | | |
 
 ## Log
@@ -63,3 +63,10 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 ### 2026-12-05 — Phase 8
 - Done: app/dashboard.py (Replay, Stream over python-can virtual bus, Benign demo, SIMULATED banner),
   tests/test_dashboard.py (streamlit AppTest), docs/dashboard.md (manual screenshot steps), docs/demo_script.md.
+
+### 2026-12-05 — Phases 7 and 9
+- Done: full test evaluation (main table, confusion, per-family, benign, attacker levels, A3 checks, held-out families,
+  runtime, ablation, missing signals, noise sweep, parameter mismatch, A3 vs A3+ stealth, failure gallery) in
+  docs/results/; hypothesis outcomes in 07 §8; CLAIM_LEDGER; README with results/limitations; limitations updated.
+- Corrected an unverified claim in the demo script ("A3+ largely evades" → it is detected but mostly mislabelled).
+- Next: Phase 10 audit.

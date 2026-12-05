@@ -62,7 +62,7 @@ Details: [`docs/03_architecture.md`](docs/03_architecture.md), physics in
 ## Quickstart (3 commands)
 ```bash
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
-python tasks.py setup quick                    # or: make setup quick   (~1 min: data, train, eval on a tiny profile)
+python tasks.py setup quick                    # or: make setup quick   (~3 min: data, train, eval on a tiny profile)
 python tasks.py dashboard                      # or: make dashboard     -> http://localhost:8501
 ```
 Full experiment (1800 runs; ~10 min data+train, ~30 min evaluation with stress tests on an 8-worker laptop):
@@ -70,13 +70,33 @@ Full experiment (1800 runs; ~10 min data+train, ~30 min evaluation with stress t
 (Windows friendly). Tests and lint: `python tasks.py lint test`.
 
 ## Results (test split, evaluated once — SIMULATED)
-RESULTS_PLACEHOLDER
+| System | Recall (fault+attack) | False alarms / h (normal) | Attack-vs-fault macro-F1 | Benign → "attack" |
+|---|---|---|---|---|
+| Timing-only IDS | 0.269 | 0.00 | 0.596 | 9.7 % |
+| ML-only (raw windows, no physics) | 0.672 | 2.04 | 0.664 | 2.6 % |
+| Physics-only (residuals + rules) | 0.853 | 0.29 | 0.610 | 16.5 % |
+| **CAN-Guard** (physics + random forest) | **0.853** | **0.29** | **0.738** | **0.3 %** |
+
+- Event precision 0.98; median time to detect 0.21 s (95th pct 11.7 s); false-alarm budget 1 event/h.
+- Culprit localisation (single-target scenarios): top-1 0.747, top-3 0.935, suspect-set 0.922.
+- Attacker levels (recall): A1 0.93, A2 0.87, A3 1.00. Timing-only catches all A1, flooding and suspension but only
+  0.23 of A2. Pre-registered hypotheses and outcomes: [`docs/07_evaluation_plan.md`](docs/07_evaluation_plan.md) §8.
 
 All numbers above are copied from [`docs/results/results_summary.md`](docs/results/results_summary.md), which
 `make eval` regenerates; each claim is mapped to its artifact in [`docs/CLAIM_LEDGER.md`](docs/CLAIM_LEDGER.md).
 
 ## Limitations (read these)
-LIMITATIONS_PLACEHOLDER
+- **Simulated data, and the detector shares the simulator's physics family** — numbers will look better than on a real
+  car. Nothing here is validated on a vehicle.
+- **Model error is the big one:** a 3–6 % tyre-radius or 2 % final-drive mismatch raises false alarms from 0.29/h to
+  16–117/h, and doubling sensor noise gives 23/h. A real deployment needs per-vehicle calibration.
+- **Stealth:** our A3 attacker was caught (14/14) because it ignores pedals and tyre slip. A stronger A3+ that spoofs
+  pedals consistently with the detector's own model is still flagged, but only 29 % of those scenarios are called
+  *attack* (the rest look like faults). An attacker controlling every related signal can defeat physics checks — an
+  inherent limit also stated in prior work.
+- **Attack vs fault is hard for slow attacks:** only 7 % of ramp attacks end up classified *attack* (detected ones
+  mostly look like sensor drift); A2 attacks overall are called *attack* only 56 % of the time.
+- **Missing the WheelSpeeds message** drops recall to 0.20. Noise-increase faults are detected only 36 % of the time.
 
 Full list: [`docs/08_limitations_and_ethics.md`](docs/08_limitations_and_ethics.md).
 
