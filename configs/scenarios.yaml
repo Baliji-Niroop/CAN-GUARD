@@ -1,0 +1,55 @@
+# Scenario families and parameter ranges (docs/05). Ranges are deliberately wide (shortcut-learning check).
+# Magnitudes are in signal units. "scale" per signal = typical magnitude used to size offsets/spikes.
+signals:
+  whl_spd_fl:   {scale: 10.0,  min: 0.0,    max: 255.0, fixed: [0.0, 150.0]}
+  whl_spd_fr:   {scale: 10.0,  min: 0.0,    max: 255.0, fixed: [0.0, 150.0]}
+  whl_spd_rl:   {scale: 10.0,  min: 0.0,    max: 255.0, fixed: [0.0, 150.0]}
+  whl_spd_rr:   {scale: 10.0,  min: 0.0,    max: 255.0, fixed: [0.0, 150.0]}
+  eng_rpm:      {scale: 600.0, min: 0.0,    max: 8000.0, fixed: [0.0, 6000.0]}
+  throttle_pct: {scale: 15.0,  min: 0.0,    max: 100.0, fixed: [0.0, 100.0]}
+  brake_press:  {scale: 15.0,  min: 0.0,    max: 200.0, fixed: [0.0, 120.0]}
+  steer_angle:  {scale: 60.0,  min: -720.0, max: 720.0, fixed: [-360.0, 360.0]}
+  accel_x:      {scale: 1.2,   min: -15.0,  max: 15.0,  fixed: [-8.0, 5.0]}
+  yaw_rate:     {scale: 8.0,   min: -120.0, max: 120.0, fixed: [-60.0, 60.0]}
+
+attack:
+  duration_s: [2.0, 60.0]
+  families:
+    fixed_value:     {levels: [A1, A2], exact_zero_prob: 0.3}
+    constant_offset: {levels: [A1, A2], magnitude_x_scale: [0.3, 2.0]}
+    ramp:            {levels: [A2],     magnitude_x_scale: [0.5, 3.0]}
+    step:            {levels: [A1, A2], magnitude_x_scale: [2.0, 6.0]}
+    replay:          {levels: [A1, A2], min_lag_s: 20.0}
+    flooding:        {levels: [A1],     rate_multiplier: [2.0, 10.0]}
+    suspension:      {levels: [A2]}
+    coordinated:     {levels: [A3],     fake_speed_change_kph: [-60.0, 40.0], fake_accel_mps2: [0.8, 3.0]}
+  a1_bad_crc_prob: 0.7          # A1 frames: probability of an invalid CRC (else valid CRC but stale counter)
+
+fault:
+  duration_s: [5.0, 60.0]
+  families:
+    stuck_at:            {tiny_noise_prob: 0.5}
+    dropout:             {segment_s: [0.2, 3.0], missing_frames_prob: 0.3}
+    noise_increase:      {sigma_x: [5.0, 30.0], onset_s: [0.5, 3.0]}
+    drift:               {magnitude_x_scale: [0.5, 3.0]}
+    intermittent_spikes: {rate_hz: [0.5, 5.0], magnitude_x_scale: [1.0, 6.0]}
+    scale_error:         {gain_abs: [0.03, 0.25], onset_s: [0.2, 2.0]}
+    saturation:          {transient_s: [0.05, 0.5]}
+    gain_offset:         {gain_abs: [0.02, 0.15], offset_x_scale: [0.2, 1.5], onset_s: [2.0, 10.0]}
+
+benign:
+  families:
+    tyre_radius_change: {factor_abs: [0.03, 0.06]}
+    payload_change:     {payload_kg: [50.0, 300.0]}
+    abs_braking:        {n_events: [1, 2]}
+    clutch_slip:        {}
+    speed_bump:         {n_events: [2, 4]}
+    frame_loss:         {n_bursts: [2, 5], burst_frames: [1, 5]}
+    low_mu_spin:        {n_events: [1, 2], duration_s: [2.0, 6.0]}
+
+generation:
+  min_start_s: 25.0             # after detector warm-up (D-026)
+  end_guard_s: 5.0
+  compound_prob: 0.15           # second, later, non-overlapping scenario in the same run
+  analog_targets: [whl_spd_fl, whl_spd_fr, whl_spd_rl, whl_spd_rr, eng_rpm, throttle_pct, brake_press,
+                   steer_angle, accel_x, yaw_rate]

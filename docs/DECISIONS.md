@@ -99,3 +99,18 @@ These were genuine modelling artifacts, not tuning to make tests pass.
 **D-028 — Threshold margin via 2-fold CV inside validation.** With little validation data the per-check rule
 "≤ budget/7 events/h" means thresholds at the observed maximum; a margin chosen by cross-validation inside the
 validation set guards against tail under-estimation without touching test data.
+
+**D-029 — Frames persisted only for the quick profile.** A full-profile frame table is ~1.9 MB/run (~3.4 GB total)
+and the repo lives in a cloud-synced folder. Every run is bit-reproducible from `spec.json` (hash in
+`manifest.csv:frames_sha`), so later steps regenerate runs in memory in parallel. `--store-frames` overrides.
+Deviation from "stored as parquet" for the full profile; quick-profile frames are parquet.
+
+**D-030 — Split assignment.** Within each class (normal / attack / fault / benign) runs are ordered by family and
+dealt with a repeating train,val,train,test,train pattern (60/20/20), so every family appears in every split even
+in the tiny quick profile. Seeds per split come from disjoint ranges.
+
+**D-031 — Scenario definitions refined.** `constant_offset` = moderate offset (0.3–2 × signal scale); `step` = large
+sudden offset (2–6 × scale). `replay` uses an earlier window of the *same* run only. Attack/fault targets are the
+10 analog signals (gear/clutch are only affected through message-level attacks). `payload_change` is labelled over
+the whole run (it is a condition, not an event); `tyre_radius_change` from its change time to the end. Benign
+windows for ABS / low-μ / bumps / clutch slip are the *realised* simulator windows.

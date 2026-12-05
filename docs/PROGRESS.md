@@ -9,7 +9,7 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 | 2 Vehicle simulator, cycles, benign disturbances | [x] | 2026-12-05 | 4 cycles, 6 world-side benign disturbances (frame_loss lives in CAN layer); 21 tests pass |
 | 3 CAN layer | [x] | 2026-12-05 | bit-exact vs cantools; batch == virtual-bus stream; 18 tests |
 | 4 Physics checks, residuals, culprit engine | [x] | 2026-12-05 | dev-holdout 0 false events in 4.0 h (budget 1/h); 8/8 single-signal spoofs localised top-1 |
-| 5 Scenario injectors + labeled dataset | [ ] | | |
+| 5 Scenario injectors + labeled dataset | [x] | 2026-12-05 | full: 1800 runs / 3258 label rows in 94 s; quick: 61 runs; 19 tests |
 | 6 Detection, segmentation, features, classifiers, baselines | [ ] | | |
 | 7 Evaluation, ablations, stress, claim ledger | [ ] | | |
 | 8 Dashboard | [ ] | | |
@@ -45,3 +45,9 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
   thresholds, timing alarms, segmentation, Jacobian culprit engine. Artifact: docs/results/phase4_false_alarm_check.md.
   Simulator artifacts fixed (D-027). 53 tests pass.
 - Next: Phase 5 scenario injectors + dataset (configs/scenarios.yaml, configs/experiment.yaml, pipeline data step).
+
+### 2026-12-05 — Phase 5
+- Done: configs/scenarios.yaml, configs/experiment.yaml, fault/attack/benign injectors, deterministic planner +
+  builder, labels.json/spec.json per run, manifest.csv + manifest_summary.csv, `pipeline data` step.
+- `make data` works; `make quick` runs its data step (train/eval arrive in Phases 6–7).
+- Next: Phase 6 detection pipeline per run, event features, classifiers, baselines, explanations.

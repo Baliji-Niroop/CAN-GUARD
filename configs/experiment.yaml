@@ -1,0 +1,38 @@
+# Experiment configuration: profiles, splits, seeds, budget, model hyper-parameters (docs/07).
+# Thresholds and hyper-parameters are tuned on VALIDATION only; the test split is evaluated once (DECISIONS).
+seeds:                       # run seeds are drawn from disjoint ranges per split (D-024: test starts at 31000)
+  train: 10000
+  val: 20000
+  test: 31000
+split_fraction: {train: 0.6, val: 0.2, test: 0.2}   # realised by a repeating T,V,T,S,T pattern per class (D-030)
+cycles: [city_stop_go, arterial, highway, wltc_like]
+false_alarm_budget_per_h: 1.0
+event_match_grace_s: 2.0
+held_out_families: [ramp, replay, drift]
+
+profiles:
+  quick:
+    n_normal: 15
+    n_scenario: 46
+    duration_s: [120.0, 180.0]
+    store_frames: true
+  full:
+    n_normal: 300
+    n_scenario: 1500
+    duration_s: [120.0, 300.0]
+    store_frames: false        # D-029: runs are regenerated bit-exactly from their spec
+
+detector:
+  ewma_lambda: 0.1
+  cusum_k: 1.0
+  bias_tau_s: 60.0
+  bias_freeze_z: 5.0
+  warmup_s: 20.0
+  merge_gap_s: 1.0
+  min_event_s: 0.1
+
+models:
+  decision_tree: {max_depth: 6, min_samples_leaf: 3, class_weight: balanced}
+  random_forest: {n_estimators: 300, min_samples_leaf: 3, class_weight: balanced, n_jobs: -1}
+  ml_only:       {window_s: 2.0, n_estimators: 200, min_samples_leaf: 3, class_weight: balanced, n_jobs: -1}
+  calibration:   sigmoid
