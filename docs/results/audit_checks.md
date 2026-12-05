@@ -17,13 +17,13 @@ none found
 
 | split   |   recall_all |   fa_per_h_normal |   attack_vs_fault_macro_f1 |
 |:--------|-------------:|------------------:|---------------------------:|
-| val     |        0.879 |             0.000 |                      0.790 |
-| test    |        0.853 |             0.291 |                      0.738 |
+| val     |        0.879 |             0.000 |                      0.782 |
+| test    |        0.853 |             0.291 |                      0.771 |
 
 ## B. Shortcut-learning check (attack parameters shifted outside training ranges)
 
 | variant                         |   n_attack_scenarios |   recall_attack |   classified_attack_of_all |   attack_vs_fault_macro_f1 |
 |:--------------------------------|---------------------:|----------------:|---------------------------:|---------------------------:|
-| original test attacks           |              105.000 |           0.943 |                      0.762 |                      0.598 |
-| shifted parameter distributions |              105.000 |           0.962 |                      0.771 |                      0.619 |
+| original test attacks           |              105.000 |           0.943 |                      0.800 |                      0.636 |
+| shifted parameter distributions |              105.000 |           0.962 |                      0.800 |                      0.659 |
 

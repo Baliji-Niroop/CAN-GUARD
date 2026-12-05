@@ -74,11 +74,11 @@ Full experiment (1800 runs; ~5 min data+train, ~22 min evaluation with stress te
 |---|---|---|---|---|
 | Timing-only IDS | 0.269 | 0.00 | 0.596 | 9.7 % |
 | ML-only (raw windows, no physics) | 0.672 | 2.04 | 0.664 | 2.6 % |
-| Physics-only (residuals + rules) | 0.853 | 0.29 | 0.610 | 16.5 % |
-| **CAN-Guard** (physics + random forest) | **0.853** | **0.29** | **0.738** | **0.3 %** |
+| Physics-only (residuals + rules) | 0.853 | 0.29 | 0.610 | 16.8 % |
+| **CAN-Guard** (physics + random forest) | **0.853** | **0.29** | **0.771** | **0.3 %** |
 
 - Event precision 0.98; median time to detect 0.21 s (95th pct 11.7 s); false-alarm budget 1 event/h.
-- Culprit localisation (single-target scenarios): top-1 0.747, top-3 0.935, suspect-set 0.922.
+- Culprit localisation (single-target scenarios): top-1 0.766, top-3 0.942, suspect-set 0.922.
 - Attacker levels (recall): A1 0.93, A2 0.87, A3 1.00. Timing-only catches all A1, flooding and suspension but only
   0.23 of A2. Pre-registered hypotheses and outcomes: [`docs/design/07_evaluation_plan.md`](docs/design/07_evaluation_plan.md) §8.
 
@@ -91,11 +91,11 @@ All numbers above are copied from [`docs/results/results_summary.md`](docs/resul
 - **Model error is the big one:** a 3–6 % tyre-radius or 2 % final-drive mismatch raises false alarms from 0.29/h to
   16–117/h, and doubling sensor noise gives 23/h. A real deployment needs per-vehicle calibration.
 - **Stealth:** our A3 attacker was caught (14/14) because it ignores pedals and tyre slip. A stronger A3+ that spoofs
-  pedals consistently with the detector's own model is still flagged, but only 29 % of those scenarios are called
+  pedals consistently with the detector's own model is still flagged, but only 43 % of those scenarios are called
   *attack* (the rest look like faults). An attacker controlling every related signal can defeat physics checks — an
   inherent limit also stated in prior work.
-- **Attack vs fault is hard for slow attacks:** only 7 % of ramp attacks end up classified *attack* (detected ones
-  mostly look like sensor drift); A2 attacks overall are called *attack* only 56 % of the time.
+- **Attack vs fault is hard for slow attacks:** only 13 % of ramp attacks end up classified *attack* (detected ones
+  mostly look like sensor drift); A2 attacks overall are called *attack* only 62 % of the time.
 - **Missing the WheelSpeeds message** drops recall to 0.20. Noise-increase faults are detected only 36 % of the time.
 
 Full list: [`docs/design/08_limitations_and_ethics.md`](docs/design/08_limitations_and_ethics.md).

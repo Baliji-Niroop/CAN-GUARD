@@ -7,6 +7,6 @@ Indicative only; not an embedded-feasibility claim.
 |                             |       value |
 |:----------------------------|------------:|
 | frames_processed            |  904068.000 |
-| analysis_seconds            |       0.765 |
-| frames_per_second           | 1181262.149 |
-| classification_ms_per_event |      21.191 |
+| analysis_seconds            |       0.806 |
+| frames_per_second           | 1121434.117 |
+| classification_ms_per_event |      22.109 |

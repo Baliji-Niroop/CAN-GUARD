@@ -59,17 +59,17 @@ A scenario is **detected** if at least one event matches it with t_on ≤ end + 
 numbers only, with seed and config hash). README/docs quote only numbers that appear there; `CLAIM_LEDGER.md`
 maps each claim to its artifact.
 
-## 8. Outcomes (added after the single test evaluation, D-037/D-038; sections 1–7 unchanged)
+## 8. Outcomes (added after the test evaluation, D-037/D-038/D-039; sections 1–7 unchanged)
 Source: `docs/results/` (test split, SIMULATED). See `docs/project/CLAIM_LEDGER.md`.
 
 | Hypothesis | Outcome |
 |---|---|
-| H1 physics+ML beats ML-only on attack-vs-fault macro-F1 | **Supported**: 0.738 vs 0.664 |
+| H1 physics+ML beats ML-only on attack-vs-fault macro-F1 | **Supported**: 0.771 vs 0.664 |
 | H2 higher held-out-family recall than ML-only | **Partly**: ramp 0.67 vs 0.53, replay 0.82 vs 0.76, drift 0.80 vs 0.80 (tie) |
-| H3 A3 recall ≥ 20 points below A2 single-signal | **Rejected**: A3 1.00 vs A2 single-signal 0.84 — our A3 ignores pedals/slip and is caught by `pedal_accel`. The stronger A3+ is still detected (1.00) but only 29 % classified attack |
+| H3 A3 recall ≥ 20 points below A2 single-signal | **Rejected**: A3 1.00 vs A2 single-signal 0.84 — our A3 ignores pedals/slip and is caught by `pedal_accel`. The stronger A3+ is still detected (1.00) but only 43 % classified attack |
 | H4 timing-only: A1/flooding/suspension ≥ 0.9, A2 < 0.5 | **Supported**: 1.00 / 1.00 / 1.00, A2 0.23 |
 | H5 < 10 % of benign scenarios classified attack | **Supported**: 0.3 % (run level 1.1 %) |
-| H6 culprit top-1 ≥ 0.7, top-3 ≥ 0.9 | **Supported**: 0.747 / 0.935 |
+| H6 culprit top-1 ≥ 0.7, top-3 ≥ 0.9 | **Supported**: 0.766 / 0.942 |
 
 Other results not anticipated by the pre-registration: false alarms rise sharply under parameter mismatch
 (16–117 /h) and doubled sensor noise (23 /h); ramp attacks are almost never classified as attacks; the ML-only

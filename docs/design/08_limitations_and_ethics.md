@@ -21,9 +21,9 @@
 8. **Single bus, five messages,** passive monitor; no actuation response; no certification (ISO 26262 / ISO/SAE 21434).
 9. **Measured fragility (test split, `docs/results/`):** parameter mismatch of 3–6 % tyre radius or 2 % final drive
    raises false alarms to 16–117 /h; sensor noise ×2 gives 23 /h (calibrated at ×1). Missing the WheelSpeeds message
-   drops recall to 0.20. Noise-increase faults: recall 0.36. Ramp attacks: 7 % classified attack.
+   drops recall to 0.20. Noise-increase faults: recall 0.36. Ramp attacks: 13 % classified attack.
 10. **Stealth results in numbers:** A3 (pedals/slip ignored) recall 1.00; A3+ (pedals spoofed with the detector's
-   own model, slip modelled) recall 1.00 but only 29 % classified attack and slower (median 1.7 s). Residual detection
+   own model, slip modelled) recall 1.00 but only 43 % classified attack and slower (median 1.7 s). Residual detection
    of A3+ fires mainly `pedal_accel` and `engine_wheel` (`stealth_analysis.csv`); that it comes from transients
    (gear/clutch states, onset/offset) is a hypothesis — UNVERIFIED.
 11. **Single-wheel tyre change** (e.g. spare wheel) is physically identical to a `scale_error` fault and is not

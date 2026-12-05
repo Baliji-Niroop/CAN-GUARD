@@ -80,3 +80,10 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 - Known issues: detector fragile to parameter mismatch/noise (M4); CI never run on GitHub (m5); see AUDIT.md.
 - Project status: all phases complete. Next steps: per-vehicle calibration / online parameter estimation, real-log
   sanity check (09), hardware listen-only prototype.
+
+### 2026-12-06 — Reorganisation and dashboard rebuild
+- docs/ split into design/ project/ guides/ results/ + index (docs/README.md) + prev/next links; link-integrity tests.
+- Dead code removed (vulture scan); regenerated quick results untracked; notebooks/ (empty) removed.
+- Dashboard rebuilt (6 guided pages, interpretation per event, validated chart palette); headless tests for every
+  control; UI audit in AUDIT.md §G.
+- Culprit bug found via the UI (D-039): re-trained and re-evaluated; README/CLAIM_LEDGER/07/08 updated.
