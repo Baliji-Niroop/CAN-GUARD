@@ -6,6 +6,8 @@ signal is missing). Residuals are causal: only past samples are used (lfilter-ba
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
 from scipy.signal import butter, lfilter
@@ -61,7 +63,8 @@ def compute_residuals(grid: pd.DataFrame, p: VehicleParams, dt: float = 0.01) ->
     v_d = 0.5 * (fl + fr)
     v_ref_f = np.nan_to_num(v_ref)
     # masking speed: max of the available wheels, so spoofing some wheels to 0 cannot switch checks off
-    with np.errstate(all="ignore"):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
         v_mask = np.nan_to_num(np.nanmax(np.vstack([fl, fr, rl, rr]), axis=0))
     out = pd.DataFrame({"t": grid["t"].to_numpy(), "v_ref": v_ref, "v_mask": v_mask})
     moving = v_mask >= 1.0

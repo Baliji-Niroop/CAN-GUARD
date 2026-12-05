@@ -1,0 +1,3 @@
+variant,n,recall,classified_attack,ttd_median_s,checks_firing
+A3,1,1.0,1.0,0.24600000000000222,"wheel_axle:1, engine_wheel:1, pedal_accel:1"
+"A3+ (slip-aware, pedals spoofed)",1,1.0,1.0,0.24600000000000222,"wheel_axle:1, engine_wheel:1, pedal_accel:1"

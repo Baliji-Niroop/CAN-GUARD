@@ -54,6 +54,7 @@ scikit-learn==1.9.1
 scipy==1.18.1
 starlette==1.10.0
 streamlit==1.68.0
+tabulate==0.10.0
 textparser==0.26.2
 threadpoolctl==3.8.0
 typing-inspection==0.4.5

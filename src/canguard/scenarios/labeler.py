@@ -226,7 +226,7 @@ def generate_dataset(profile: str, workers: int | None = None, store_frames: boo
     if workers == 1:
         results = [_build_and_store(a) for a in args]
     else:
-        with ProcessPoolExecutor(max_workers=workers) as ex:
+        with ProcessPoolExecutor(max_workers=workers or max(1, min(12, (__import__('os').cpu_count() or 2) - 1))) as ex:
             results = list(ex.map(_build_and_store, args, chunksize=4))
     rows = [r for res in results for r in manifest_rows(res["labels"], res["frames_sha"])]
     man = pd.DataFrame(rows)

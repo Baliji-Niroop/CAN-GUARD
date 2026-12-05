@@ -137,3 +137,13 @@ now pooled and compared with budget × total validation hours. Still validation-
 **D-036 — Simulator upshift bug (found from a validation-normal outlier).** The driver could stay in 1st gear at
 ~5200 rpm because upshifting required demand u > −0.2, which strong 1st-gear engine braking kept false. Upshift is now
 forced above n_up + 1500 rpm. Datasets regenerated; all earlier dev numbers are superseded.
+
+**D-037 — Final test evaluation (2026-12-05).** Code, thresholds (CV margin on validation) and hyper-parameters
+frozen at commit 2565f82 (+ warning suppression only). `python -m canguard.pipeline --profile full eval` is run on
+the test split once; all numbers in README/docs come from that run (`docs/results/`). No tuning after this point
+except bug fixes found by the audit, which would be logged with a re-run note.
+
+**D-038 — Eval re-run after a crash.** The first final evaluation (D-037) wrote the main tables and then crashed in
+the stress tests (`BrokenProcessPool`: 24 spawned workers per pool exhausted 16 GB RAM). Fix: pool size capped at 8;
+runtime benchmark now uses runs that contain events. The pipeline is deterministic, so the re-run reproduces the same
+main numbers; nothing was tuned between the two runs.

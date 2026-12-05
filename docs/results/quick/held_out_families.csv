@@ -1,0 +1,4 @@
+system,family,n,recall,class_acc
+canguard_rf,ramp,1,1.0,0.0
+canguard_dt,ramp,1,1.0,0.0
+ml_only,ramp,1,0.0,0.0

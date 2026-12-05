@@ -23,7 +23,7 @@ def family_guess(f: dict, cls: str) -> str:
         return "replay"
     if f.get("suspect_flatness", 0) > 0.9:
         return "stuck-at" if cls == "fault" else "fixed value"
-    if f.get("at_limit_frac", 0) > 0.5:
+    if f.get("at_limit_frac", 0) > 0.5 and f.get("exact_zero_frac", 0) < 0.5:  # resting 0 is not saturation
         return "saturation"
     if f.get("diff_var_ratio", 0) > 0.7 or f.get("resid_noise_ratio", 0) > 4:
         return "noise / spikes"

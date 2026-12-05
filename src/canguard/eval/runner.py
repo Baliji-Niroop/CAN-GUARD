@@ -4,6 +4,7 @@ its spec, D-029), fit classifiers and baselines. Writes artifacts/<profile>/."""
 from __future__ import annotations
 
 import json
+import os
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -22,6 +23,11 @@ from canguard.physics.checks import compute_residuals
 from canguard.physics.residuals import NoiseModel
 from canguard.scenarios.labeler import build_run, data_dir
 from canguard.utils.config import REPO_ROOT, load_vehicle_config, load_yaml
+
+
+def default_workers(workers: int | None) -> int:
+    """Cap pool size: each worker imports numpy/scipy/sklearn (~0.5 GB); 16 GB machines ran out with 24 (D-038)."""
+    return workers or max(1, min(8, (os.cpu_count() or 2) - 1))
 
 
 def artifacts_dir(profile: str) -> Path:
@@ -55,7 +61,7 @@ def _val_residuals(args):
 def calibrate(profile: str, specs: list[dict], workers: int | None = None, enabled_checks=None) -> Calibration:
     exp = load_yaml("experiment")
     vn = [s for s in specs if s["split"] == "val" and s["kind"] == "normal"]
-    with ProcessPoolExecutor(max_workers=workers) as ex:
+    with ProcessPoolExecutor(max_workers=default_workers(workers)) as ex:
         res = list(ex.map(_val_residuals, [(s, profile) for s in vn]))
     noise = NoiseModel.fit(res)
     det = detector_config()
@@ -116,7 +122,7 @@ def run_all(specs: list[dict], profile: str, calib: Calibration, workers: int | 
             opts: dict | None = None) -> dict:
     opts = opts or {}
     args = [(s, profile, calib, opts) for s in specs]
-    with ProcessPoolExecutor(max_workers=workers) as ex:
+    with ProcessPoolExecutor(max_workers=default_workers(workers)) as ex:
         results = list(ex.map(process_spec, args, chunksize=2))
     ev = pd.DataFrame([r for res in results for r in res["events"]])
     tev = pd.DataFrame([r for res in results for r in res["timing_events"]])

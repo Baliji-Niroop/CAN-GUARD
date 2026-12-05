@@ -12,7 +12,7 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 | 5 Scenario injectors + labeled dataset | [x] | 2026-12-05 | full: 1800 runs / 3258 label rows in 94 s; quick: 61 runs; 19 tests |
 | 6 Detection, segmentation, features, classifiers, baselines | [x] | 2026-12-05 | end-to-end inference + 4 baselines; leakage tests; dev numbers on val only |
 | 7 Evaluation, ablations, stress, claim ledger | [ ] | | |
-| 8 Dashboard | [ ] | | |
+| 8 Dashboard | [x] | 2026-12-05 | replay / virtual-CAN stream / benign demo; 3 headless AppTest tests; manual session no errors |
 | 9 README, polish, hardware vision | [ ] | | |
 | 10 Full audit | [ ] | | |
 
@@ -59,3 +59,7 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 - Validation-driven fixes: bias tracking (D-032), culprit ties (D-033), upshift bug (D-036), pooled CV (D-035).
 - Dashboard drafted early (replay + stream smoke-tested on quick).
 - Next: Phase 7 — final test evaluation (once), stress tests, claim ledger.
+
+### 2026-12-05 — Phase 8
+- Done: app/dashboard.py (Replay, Stream over python-can virtual bus, Benign demo, SIMULATED banner),
+  tests/test_dashboard.py (streamlit AppTest), docs/dashboard.md (manual screenshot steps), docs/demo_script.md.

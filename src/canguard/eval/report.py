@@ -240,7 +240,7 @@ def evaluate(profile: str, workers: int | None = None, split: str = "test", stre
     summary["held_out"] = hot.reset_index().to_dict("records")
 
     # ---------- 3. runtime ----------
-    rt = _runtime(split_specs[:5], profile, calib, models)
+    rt = _runtime([s for s in split_specs if s["kind"] in ("attack", "fault")][:10], profile, calib, models)
     sections.append(_save(rt, out, "runtime", "Runtime (single process, desktop CPU, Python)",
                           "Indicative only; not an embedded-feasibility claim."))
     summary["runtime"] = rt.reset_index().to_dict("records")

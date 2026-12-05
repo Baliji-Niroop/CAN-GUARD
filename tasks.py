@@ -20,8 +20,13 @@ def run(*args: str) -> None:
 
 
 def setup() -> None:
-    run(PY, "-m", "pip", "install", "-r", "requirements-lock.txt")
-    run(PY, "-m", "pip", "install", "-e", ".", "--no-deps")
+    """Pinned install on the reference interpreter (3.15); falls back to pyproject ranges elsewhere."""
+    if sys.version_info[:2] == (3, 15):
+        r = subprocess.run([PY, "-m", "pip", "install", "-r", "requirements-lock.txt"])
+        if r.returncode == 0:
+            run(PY, "-m", "pip", "install", "-e", ".", "--no-deps")
+            return
+    run(PY, "-m", "pip", "install", "-e", ".[dev]")
 
 
 def lint() -> None:
