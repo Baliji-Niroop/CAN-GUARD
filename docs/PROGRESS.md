@@ -10,7 +10,7 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 | 3 CAN layer | [x] | 2026-12-05 | bit-exact vs cantools; batch == virtual-bus stream; 18 tests |
 | 4 Physics checks, residuals, culprit engine | [x] | 2026-12-05 | dev-holdout 0 false events in 4.0 h (budget 1/h); 8/8 single-signal spoofs localised top-1 |
 | 5 Scenario injectors + labeled dataset | [x] | 2026-12-05 | full: 1800 runs / 3258 label rows in 94 s; quick: 61 runs; 19 tests |
-| 6 Detection, segmentation, features, classifiers, baselines | [ ] | | |
+| 6 Detection, segmentation, features, classifiers, baselines | [x] | 2026-12-05 | end-to-end inference + 4 baselines; leakage tests; dev numbers on val only |
 | 7 Evaluation, ablations, stress, claim ledger | [ ] | | |
 | 8 Dashboard | [ ] | | |
 | 9 README, polish, hardware vision | [ ] | | |
@@ -51,3 +51,11 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
   builder, labels.json/spec.json per run, manifest.csv + manifest_summary.csv, `pipeline data` step.
 - `make data` works; `make quick` runs its data step (train/eval arrive in Phases 6–7).
 - Next: Phase 6 detection pipeline per run, event features, classifiers, baselines, explanations.
+
+### 2026-12-05 — Phase 6
+- Done: run analysis (detect/analyze.py), event features, rules, DT/RF (sigmoid-calibrated on val), timing-only and
+  ML-only baselines (ML-only alarm threshold calibrated on val-normal to the same budget), explanations,
+  `canguard.infer`, `pipeline train`. Full train: 1800 runs in ~145 s.
+- Validation-driven fixes: bias tracking (D-032), culprit ties (D-033), upshift bug (D-036), pooled CV (D-035).
+- Dashboard drafted early (replay + stream smoke-tested on quick).
+- Next: Phase 7 — final test evaluation (once), stress tests, claim ledger.

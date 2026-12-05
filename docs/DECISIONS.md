@@ -114,3 +114,26 @@ sudden offset (2–6 × scale). `replay` uses an earlier window of the *same* ru
 10 analog signals (gear/clutch are only affected through message-level attacks). `payload_change` is labelled over
 the whole run (it is a condition, not an event); `tyre_radius_change` from its change time to the end. Benign
 windows for ABS / low-μ / bumps / clutch slip are the *realised* simulator windows.
+
+**D-032 — Bias-tracking fix (found on validation, Phase 6).** Warm-up previously counted *valid* samples, so for
+checks masked early (city starts) it extended past the scenario start and learned faults as bias; the frozen
+tracker then kept the wrong bias → alarms for minutes after the scenario ended ("normal" events in scenario runs).
+Now: warm-up is the first 20 s of the run; afterwards adapt only while |x| < 2 with τ = 120 s.
+Supersedes the τ/freeze values of D-026.
+
+**D-033 — Culprit tie-breaking.** The RMS fallback (for noisy faults) is sign-free, so mirror signals (FL/FR, RL/RR,
+throttle/brake) tied and list order decided (validation top-1: FL 0.90 vs FR 0.31). Ties now break by signed fit,
+then by each signal's own activity change. The suspect set still reports all tied signals.
+
+**D-034 — A3+ stealth variant for the stealth analysis only.** Validation showed our A3 attacker is caught mainly
+through `pedal_accel` and `wheel_axle` (it ignores pedals and tyre slip). To quantify the limit honestly, a stress
+test re-runs the same test A3 scenarios with an attacker that also models slip and spoofs throttle/brake with the
+exact inverse of the detector's nominal pedal model. Not part of the training data.
+
+**D-035 — Pooled CV for the threshold margin; margins up to 5.** Requiring each validation half to meet the budget
+separately made the selection hinge on single-run maxima (cap reached). The held-out false events of both folds are
+now pooled and compared with budget × total validation hours. Still validation-only. Supersedes D-028's rule.
+
+**D-036 — Simulator upshift bug (found from a validation-normal outlier).** The driver could stay in 1st gear at
+~5200 rpm because upshifting required demand u > −0.2, which strong 1st-gear engine braking kept false. Upshift is now
+forced above n_up + 1500 rpm. Datasets regenerated; all earlier dev numbers are superseded.

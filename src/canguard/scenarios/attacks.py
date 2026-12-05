@@ -16,7 +16,12 @@ import pandas as pd
 
 from canguard.can_layer.frames import FrameOp
 from canguard.can_layer.messages import load_can_config
-from canguard.simulator.vehicle import G, gear_ratio
+from canguard.simulator.vehicle import (
+    G,
+    gear_ratio,
+    predicted_accel,
+    resistance_force,
+)
 from canguard.utils.config import VehicleParams
 
 
@@ -160,6 +165,18 @@ def coordinated_trajectory(scen: dict, meas: pd.DataFrame, p: VehicleParams, rng
     rl, rr = v - yaw * tr / 2, v + yaw * tr / 2
     fl, fr = np.hypot(v - yaw * tf / 2, L * yaw), np.hypot(v + yaw * tf / 2, L * yaw)
     acc = np.gradient(v, dt)
+    full = bool(prm.get("full_stealth", False))
+    if full:
+        # "A3+" (stealth analysis only): the attacker also models tyre slip and spoofs the pedals so that the
+        # nominal force model agrees with the fake acceleration. Only steering stays genuine.
+        fx = p.mass_kg * acc + resistance_force(v, p)
+        fzf = p.front_weight_fraction * p.mass_kg * G
+        fzr = (1 - p.front_weight_fraction) * p.mass_kg * G
+        s_f = np.where(fx > 0, fx / (p.long_slip_stiffness * fzf),
+                       p.brake_front_fraction * fx / (p.long_slip_stiffness * fzf))
+        s_r = np.where(fx > 0, 0.0, (1 - p.brake_front_fraction) * fx / (p.long_slip_stiffness * fzr))
+        fl, fr = fl * (1 + s_f), fr * (1 + s_f)
+        rl, rr = rl * (1 + s_r), rr * (1 + s_r)
     gear = meas["gear"].to_numpy()[idx].astype(int)
     clutch = meas["clutch_sw"].to_numpy()[idx]
     rpm_gen = meas["eng_rpm"].to_numpy()[idx]
@@ -167,7 +184,22 @@ def coordinated_trajectory(scen: dict, meas: pd.DataFrame, p: VehicleParams, rng
     rpm_fake = 0.5 * (fl + fr) * ratio / (p.tyre_radius_m * 2 * np.pi / 60)
     rpm = np.where((gear > 0) & (clutch < 0.5), np.maximum(rpm_fake, p.idle_rpm * 0.9), rpm_gen)
     nz = lambda s: rng.normal(0, s, n)  # noqa: E731 - attacker mimics sensor noise
+    extra = {}
+    if full:
+        # exact inverse of the detector's nominal pedal model (worst case: the attacker knows the detector)
+        engaged = (gear > 0) & (clutch < 0.5)
+        rpm_t = np.maximum(rpm, p.idle_rpm)
+        a0 = predicted_accel(np.zeros(n), np.zeros(n), gear, rpm_t, v, p, engaged=engaged)
+        lo_t, hi_t = np.zeros(n), np.full(n, 100.0)
+        for _ in range(30):
+            mid = 0.5 * (lo_t + hi_t)
+            up = predicted_accel(mid, np.zeros(n), gear, rpm_t, v, p, engaged=engaged) < acc
+            lo_t, hi_t = np.where(up, mid, lo_t), np.where(up, hi_t, mid)
+        thr = np.where(acc >= a0, 0.5 * (lo_t + hi_t), 0.0)
+        brk = np.where(acc < a0, (a0 - acc) / p.brake_gain, 0.0)
+        extra = {"throttle_pct": np.clip(thr + nz(0.2), 0, 100), "brake_press": np.clip(brk + nz(0.2), 0, None)}
     return pd.DataFrame({
+        **extra,
         "t": t[idx],
         "whl_spd_fl": np.maximum(fl * 3.6 + nz(0.1), 0), "whl_spd_fr": np.maximum(fr * 3.6 + nz(0.1), 0),
         "whl_spd_rl": np.maximum(rl * 3.6 + nz(0.1), 0), "whl_spd_rr": np.maximum(rr * 3.6 + nz(0.1), 0),
@@ -176,7 +208,7 @@ def coordinated_trajectory(scen: dict, meas: pd.DataFrame, p: VehicleParams, rng
 
 
 def coordinated_op(scen: dict, fake: pd.DataFrame, dt: float = 0.01) -> FrameOp:
-    cols = ("whl_spd_fl", "whl_spd_fr", "whl_spd_rl", "whl_spd_rr", "eng_rpm", "accel_x", "yaw_rate")
+    cols = tuple(c for c in fake.columns if c != "t")
     ft = fake["t"].to_numpy()
 
     def op(msg, plan, rng):

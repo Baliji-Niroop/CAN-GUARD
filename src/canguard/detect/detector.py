@@ -17,8 +17,8 @@ from canguard.physics.residuals import NoiseModel
 class DetectorParams:
     ewma_lambda: float = 0.1
     cusum_k: float = 1.0
-    bias_tau_s: float = 60.0
-    bias_freeze_z: float = 5.0
+    bias_tau_s: float = 120.0
+    bias_freeze_z: float = 2.0
     warmup_s: float = 20.0
     warmup_tau_s: float = 5.0
     merge_gap_s: float = 1.0
@@ -61,11 +61,10 @@ def cusum_stats(res: pd.DataFrame, noise: NoiseModel, prm: DetectorParams, dt: f
     rr = np.nan_to_num(r)
     dev = rr - cen  # deviation from the calibrated per-speed-bin centre
     alpha_w = dt / prm.warmup_tau_s
-    n_warm = int(prm.warmup_s / dt)
+    n_warm = int(prm.warmup_s / dt)  # warm-up = first warmup_s seconds of the RUN (time-based, not valid samples)
     for j in range(m):
-        b = 0.0  # slowly tracked residual bias (sensor offsets); frozen while anomalous
+        b = 0.0  # residual bias (per-run sensor offsets): fast during warm-up, then slow and only while quiet
         e = sp = sm = 0.0
-        seen = 0
         dj, sj, vj = dev[:, j].tolist(), sig[:, j].tolist(), valid[:, j].tolist()
         zj, Sj = z[:, j], S[:, j]
         for i in range(n):
@@ -73,8 +72,7 @@ def cusum_stats(res: pd.DataFrame, noise: NoiseModel, prm: DetectorParams, dt: f
                 e = sp = sm = 0.0
                 continue
             x = (dj[i] - b) / sj[i]
-            seen += 1
-            if seen < n_warm:  # warm-up: learn per-run sensor offsets quickly, no detection
+            if i < n_warm:  # warm-up: learn per-run sensor offsets quickly, no detection
                 b += alpha_w * (dj[i] - b)
                 continue
             if -fz < x < fz:
@@ -155,7 +153,7 @@ def merged_event_count(S_list: list[np.ndarray], th: dict[str, float], prm: Dete
     return tot
 
 
-MARGINS = (1.0, 1.1, 1.2, 1.3, 1.5, 1.75, 2.0, 2.5, 3.0)
+MARGINS = (1.0, 1.1, 1.2, 1.3, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0, 5.0)
 
 
 def calibrate_with_cv(S_list: list[np.ndarray], durations_s: list[float], prm: DetectorParams,
@@ -164,18 +162,16 @@ def calibrate_with_cv(S_list: list[np.ndarray], durations_s: list[float], prm: D
     idx = np.arange(len(S_list))
     folds = [idx % 2 == 0, idx % 2 == 1]
     chosen = MARGINS[-1]
+    total_h = sum(durations_s) / 3600
     for mg in MARGINS:
-        ok = True
+        held_out_events = 0  # pooled over both folds (lower variance than requiring each half separately)
         for f in folds:
             tr = [S_list[i] for i in idx[f]]
             te = [S_list[i] for i in idx[~f]]
             h_tr = sum(durations_s[i] for i in idx[f]) / 3600
-            h_te = sum(durations_s[i] for i in idx[~f]) / 3600
             th = calibrate_thresholds(tr, h_tr, prm, budget_per_h, margin=mg, dt=dt)
-            if merged_event_count(te, th, prm, dt) > budget_per_h * h_te:
-                ok = False
-                break
-        if ok:
+            held_out_events += merged_event_count(te, th, prm, dt)
+        if held_out_events <= budget_per_h * total_h:
             chosen = mg
             break
     th = calibrate_thresholds(S_list, sum(durations_s) / 3600, prm, budget_per_h, margin=chosen, dt=dt)

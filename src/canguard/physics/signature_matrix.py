@@ -109,7 +109,8 @@ def _cos(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def rank_culprits(pattern: np.ndarray, available: np.ndarray, J: np.ndarray | None = None,
-                  rms: np.ndarray | None = None, exclude: tuple[str, ...] = ()) -> Suspects:
+                  rms: np.ndarray | None = None, exclude: tuple[str, ...] = (),
+                  signal_activity: dict[str, float] | None = None) -> Suspects:
     """Rank signals by how well their (Jacobian) signature explains the residual pattern.
 
     pattern: median z per check over the event; rms: optional RMS z per check (captures noisy faults whose median
@@ -118,6 +119,7 @@ def rank_culprits(pattern: np.ndarray, available: np.ndarray, J: np.ndarray | No
     p = np.where(available, np.nan_to_num(pattern), 0.0)
     q = np.where(available, np.nan_to_num(rms), 0.0) if rms is not None else None
     scores = []
+    tie_keys: dict[str, tuple[float, float]] = {}
     for i, s in enumerate(CULPRIT_SIGNALS):
         if s in exclude:
             continue
@@ -129,15 +131,21 @@ def rank_culprits(pattern: np.ndarray, available: np.ndarray, J: np.ndarray | No
             sc = 0.5 * float(np.mean(loud[part & available])) if (part & available).any() and loud.any() else 0.0
             scores.append((s, sc * (1 - float(np.mean(loud & ~part)))))
             continue
-        sc = _cos(p, v)
-        if q is not None:
-            sc = max(sc, 0.95 * _cos(q, np.abs(v)))
+        signed = _cos(p, v)
+        sc = max(signed, 0.95 * _cos(q, np.abs(v))) if q is not None else signed
+        tie_keys[s] = (signed, (signal_activity or {}).get(s, 0.0))
         scores.append((s, sc))
+    # primary: physics fit; ties (within TIE_MARGIN) broken by the signed fit, then by the signal's own activity
+    # change (variance of its first difference vs before the event), which separates e.g. noisy FL from FR
     scores.sort(key=lambda x: -x[1])
     if not scores or scores[0][1] <= 0:
         return Suspects(scores, [])
     top = scores[0][1]
-    return Suspects(scores, [s for s, v in scores if v >= top - TIE_MARGIN])
+    tied = [x for x in scores if x[1] >= top - TIE_MARGIN]
+    rest = [x for x in scores if x[1] < top - TIE_MARGIN]
+    tied.sort(key=lambda x: (-round(tie_keys.get(x[0], (0, 0))[0], 2), -tie_keys.get(x[0], (0, 0))[1]))
+    ranking = tied + rest
+    return Suspects(ranking, [s for s, _ in tied])
 
 
 def event_pattern(z: np.ndarray, i_on: int, i_off: int, min_avail: float = 0.5):
@@ -160,3 +168,19 @@ def context_at(grid, i: int, lookback: int = 200) -> dict[str, float]:
         val = seg[s].median() if s in seg and seg[s].notna().any() else 0.0
         ctx[s] = float(val)
     return ctx
+
+
+def signal_activity(grid, i_on: int, i_off: int, lookback: int = 1000) -> dict[str, float]:
+    """|log10 ratio| of first-difference variance in the event vs before it, per culprit signal."""
+    out = {}
+    for s in CULPRIT_SIGNALS:
+        if s not in grid:
+            continue
+        x = grid[s].to_numpy(dtype=float)
+        ev = np.diff(x[i_on : i_off + 1])
+        pre = np.diff(x[max(0, i_on - lookback) : max(1, i_on - 50)])
+        if ev.size < 5 or pre.size < 5 or np.isnan(ev).all() or np.isnan(pre).all():
+            out[s] = 0.0
+            continue
+        out[s] = float(abs(np.log10((np.nanvar(ev) + 1e-9) / (np.nanvar(pre) + 1e-9))))
+    return out

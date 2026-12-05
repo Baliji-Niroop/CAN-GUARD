@@ -39,7 +39,9 @@ is ≈ 0), using only checks available for ≥ 50 % of the event:
 
   score_i = max(|cos(p, J_i)|, 0.95·cos(q, |J_i|))
 
-i.e. least-squares fit of "a constant error on signal i". Signals with no non-zero available J entries fall back to
+i.e. least-squares fit of "a constant error on signal i". Ties within the margin are ordered by the signed fit and
+then by the signal's own activity change (|log₁₀| ratio of first-difference variance in the event vs the 10 s before),
+which separates e.g. a noisy FL sensor from FR when the RMS pattern alone is symmetric (D-033). Signals with no non-zero available J entries fall back to
 a participation score. **Suspect set** = all signals with score ≥ score_top − 0.05. Known structural ambiguities
 (not hidden): {`throttle_pct`, `brake_press`} only enter `pedal_accel`; `steer_angle` vs `yaw_rate` separate only when
 the yaw error is large enough to move the wheel checks; `speed_accel` sees constant wheel offsets only at onset.
@@ -51,16 +53,16 @@ small forward skips are natural loss), CRC failures, duplicate payloads within o
 (no frame for > 5 periods). Timing z-scores use validation-normal statistics of the frame-count ratio.
 
 ## 5. Detection
-- Per check and sample: deviation d = r − centre(speed bin); slowly tracked bias b (τ = 60 s) is subtracted:
-  x = (d − b)/σ(bin). b adapts only while |x| < 5 (frozen during anomalies). During the first 20 s of valid data
-  b adapts fast (τ = 5 s) and no alarm is raised (learns per-run sensor offsets; D-026). Scenario injections start
-  ≥ 25 s into a run.
+- Per check and sample: deviation d = r − centre(speed bin); a tracked bias b is subtracted: x = (d − b)/σ(bin).
+  During the first 20 s **of the run** (time-based) b adapts fast (τ = 5 s) and no alarm is raised (learns per-run
+  sensor offsets). Afterwards b adapts slowly (τ = 120 s) and **only while the check is quiet** (|x| < 2), so a fault
+  or attack is not learned as "bias" (D-032). Scenario injections start ≥ 25 s into a run.
 - EWMA on x with λ = 0.1; two-sided CUSUM on the EWMA output: S⁺ = max(0, S⁺ + x̃ − k), S⁻ = max(0, S⁻ − x̃ − k),
   k = 1.0; alarm when max(S⁺, S⁻) > h_j. Masked samples reset the statistics.
 - h_j calibration on validation normal runs: per check the smallest h giving ≤ budget/7 events/h, times a safety
   margin; then a common scale-up until the merged rate meets the budget. The margin is chosen by **2-fold
-  cross-validation inside the validation set** (smallest margin in {1.0 … 3.0} meeting the budget on both held-out
-  folds) — never by looking at test data.
+  cross-validation inside the validation set** (smallest margin in {1.0 … 5.0} whose pooled held-out false events meet
+  the budget, D-035) — never by looking at test data.
 - Timing alarm: any CRC failure, any counter error, silence > 5 periods, or frame-count ratio > 1.5 for 200 ms.
 - **Segmentation:** union of all alarms; gaps < 1.0 s merged; events < 0.1 s dropped. Each event records onset,
   end, involved checks and messages.
