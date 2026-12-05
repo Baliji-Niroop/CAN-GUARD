@@ -5,7 +5,7 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 | Phase | Status | Date | Notes |
 |---|---|---|---|
 | 0 Setup and brain | [x] | 2026-12-05 | skeleton, tooling, CI, brain docs |
-| 1 Research analysis + design docs 00–09 | [ ] | | |
+| 1 Research analysis + design docs 00–09 | [x] | 2026-12-05 | 12/12 related-work rows verified; consistency checklist passed |
 | 2 Vehicle simulator, cycles, benign disturbances | [ ] | | |
 | 3 CAN layer | [ ] | | |
 | 4 Physics checks, residuals, culprit engine | [ ] | | |
@@ -22,3 +22,7 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 - Done: repo skeleton, pyproject, pinned lock file, Makefile + tasks.py, CI workflow, docs/PROJECT_NOTES.md, DECISIONS.md.
 - Next: Phase 1 documents.
 - Known issues: none yet.
+
+### 2026-12-05 — Phase 1
+- Done: docs 00–09, related work verified (caveats in 02 §5), decisions D-007..D-017, consistency grep.
+- Next: Phase 2 simulator (configs/vehicle_hatchback.yaml, simulator package, physics tests, plots).

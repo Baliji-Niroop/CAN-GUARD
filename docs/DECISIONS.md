@@ -24,3 +24,35 @@ Pythons — CI installs from pyproject instead.
 
 **D-006 — Pipeline entry point.** Add `src/canguard/pipeline.py` (not in the prompt's tree) as the single CLI
 that `make data/train/eval/quick/all` call. Reason: Make targets need one stable entry point.
+
+**D-007 — Related-work verification.** All 12 seed items were checked by a web-research pass (2026-12-05);
+caveats recorded in `02_research_analysis.md` §5. No additional citations added.
+
+**D-008 — Canonical names.** Signals: `whl_spd_fl/fr/rl/rr, eng_rpm, gear, clutch_sw, throttle_pct, brake_press,
+steer_angle, accel_x, yaw_rate`. Messages: 0x0A0 WheelSpeeds, 0x0C0 EngineData, 0x110 Pedals, 0x120 Steering,
+0x130 Dynamics. Cycles: `city_stop_go, arterial, highway, wltc_like`. Checks: `wheel_front_lr, wheel_rear_lr,
+wheel_axle, engine_wheel, speed_accel, steer_yaw, pedal_accel` + timing. Scenario family ids as in `05`.
+
+**D-009 — FWD drivetrain, rear-axle reference speed.** Generic Indian hatchbacks are front-wheel drive; the
+non-driven rear axle is the speed reference for `speed_accel` and `steer_yaw` (less traction slip).
+
+**D-010 — Vehicle parameters** are generic assumptions (table in `04` §1), not a real model.
+
+**D-011 — Flat road default.** Grade = 0 in v1; listed as a limitation. Reason: avoid confounding v1 results;
+grade can be added later as a benign disturbance / stress test.
+
+**D-012 — Sensor noise levels** per `04` §5 are assumptions (prompt's starting values, plus vibration noise on a_x).
+
+**D-013 — `clutch_sw` signal added** (placed in the EngineData message) because clutch-pressed states
+must be handled explicitly by the engine-to-wheel check.
+
+**D-014 — A3 attacker scope.** Controls WheelSpeeds, EngineData and accel_x (and derives yaw from fake speed +
+genuine steering); Pedals and Steering stay genuine. Strong but bounded; makes the stealth analysis concrete.
+
+**D-015 — Attack injection semantics.** A1 = extra frames beside the genuine sender (bad counter/CRC);
+A2/A3 = content replacement with valid counter/CRC/period; faults modify the sensor value before encoding.
+
+**D-016 — Vectorised batch encoder.** `cantools` per-frame encoding is too slow for ~1800 runs; batch mode uses
+numpy bit packing, checked bit-exact against `cantools` in tests. Streaming mode uses `cantools` + `python-can`.
+
+**D-017 — Event matching grace = 2 s; false-alarm budget = 1 event/hour (validation normal).** Pre-registered in `07`.
