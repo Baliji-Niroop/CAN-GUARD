@@ -13,7 +13,7 @@ v_d = (v_FL + v_FR)/2 (driven axle), ψ̇ in rad/s, δ = steer_angle/i_s in rad.
 | `wheel_front_lr` | (v_FR − v_FL) − ψ̇·t_f | m/s | v_ref < 1 m/s | FL −, FR +, yaw − |
 | `wheel_rear_lr` | (v_RR − v_RL) − ψ̇·t_r | m/s | v_ref < 1 m/s | RL −, RR +, yaw − |
 | `wheel_axle` | v_d − √(v_ref² + (Lψ̇)²) | m/s | v_ref < 1 m/s | FL +, FR +, RL −, RR − |
-| `engine_wheel` | (n − n_pred(v_d, gear)) / max(n_pred, 1000) | – (relative) | gear = 0, clutch = 1, ≤0.8 s after either, v_d < 1.5 m/s | rpm +, FL −, FR −, gear ± |
+| `engine_wheel` | (n − n_pred(v_d, gear)) / max(n_pred, 1000) | – (relative) | gear = 0, clutch = 1, ≤0.8 s after either, launch zone gear ≤ 1 & v_d < 4.5 m/s (D-019) | rpm +, FL −, FR −, gear ± |
 | `speed_accel` | LP(a_x) − LP(dv_ref/dt) | m/s² | never | accel +, RL −, RR − |
 | `steer_yaw` | LP(ψ̇) − LP(lag_τψ(ψ̇_ss(δ, v_ref))) | rad/s | v_ref < 2 m/s | yaw +, steer − |
 | `pedal_accel` | LP(a_x) − LP(a_pred(throttle, brake, gear, rpm, v_ref)) | m/s² | clutch = 1, gear = 0 | accel +, throttle −, brake +, gear ± |

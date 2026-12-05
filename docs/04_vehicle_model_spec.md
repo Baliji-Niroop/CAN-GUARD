@@ -47,7 +47,7 @@ Example: 5th gear, 100 km/h (27.78 m/s): n = 60·27.78·0.76·4.45/(2π·0.305) 
   ~1400–2000 rpm until lock-up), and n moves toward the new gear's n_pred over the shift duration.
 - **Neutral / clutch pressed** (`gear = 0` or `clutch_sw = 1`): no relation; n relaxes toward idle (first order, τ≈0.6 s).
 - The detector masks the engine-to-wheel check when `gear == 0`, `clutch_sw == 1`, or for 0.8 s after either
-  ends, and when v_d < 1.5 m/s (launch zone).
+  ends, and in the launch zone gear ≤ 1 & v_d < 4.5 m/s (D-019).
 
 ### 3.2 Longitudinal dynamics
 Force balance at the driven wheels:

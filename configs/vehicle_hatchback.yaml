@@ -1,0 +1,54 @@
+# Generic Indian 5-speed manual FWD hatchback. ALL VALUES ARE ASSUMPTIONS (DECISIONS D-010, D-012).
+# Not any specific commercial model.
+vehicle:
+  mass_kg: 1000.0
+  wheelbase_m: 2.45
+  track_front_m: 1.50
+  track_rear_m: 1.50
+  tyre_radius_m: 0.305          # 185/65 R15 effective rolling radius
+  gear_ratios: [3.55, 1.95, 1.30, 0.95, 0.76]
+  final_drive: 4.45
+  idle_rpm: 850.0
+  redline_rpm: 6000.0
+  steering_ratio: 15.0
+  understeer_gradient: 0.04     # rad per g
+  drag_area_m2: 0.67            # Cd * A
+  air_density: 1.2
+  rolling_resistance: 0.012
+  peak_torque_nm: 113.0
+  driveline_efficiency: 0.90
+  brake_gain: 0.10              # (m/s^2) per bar
+  friction_mu: 0.9
+  yaw_time_constant_s: 0.15
+  front_weight_fraction: 0.60
+  brake_front_fraction: 0.70
+  long_slip_stiffness: 18.0     # Fx per (Fz * slip)
+  max_lateral_g: 0.6            # driver comfort limit
+  max_road_wheel_angle_rad: 0.6
+
+sensors:                        # noise sigma (per sample) and per-run bias half-range
+  whl_spd:      {noise: 0.10, bias: 0.05}    # km/h
+  eng_rpm:      {noise: 10.0, bias: 5.0}     # rpm
+  throttle_pct: {noise: 0.2,  bias: 0.2}     # %
+  brake_press:  {noise: 0.2,  bias: 0.1}     # bar
+  steer_angle:  {noise: 0.2,  bias: 0.3}     # deg
+  accel_x:      {noise: 0.02, bias: 0.02, vibration: 0.03, lowpass_hz: 10.0}  # m/s^2
+  yaw_rate:     {noise: 0.05, bias: 0.05}    # deg/s
+  whl_spd_min_kph: 0.5          # below this a wheel-speed sensor reports exactly 0
+
+driver:
+  kp: 1.2
+  ki: 0.3
+  throttle_rate_pct_s: 200.0
+  brake_rate_bar_s: 300.0
+  steer_rate_deg_s: 400.0
+  upshift_rpm: {city_stop_go: 2300, arterial: 2500, highway: 2700, wltc_like: 2500}
+  downshift_rpm: 1300.0
+  min_shift_interval_s: 1.5
+  shift_duration_s: [0.4, 0.9]
+  launch_slip_rpm: [1300.0, 1900.0]
+  neutral_after_stop_s: 3.0
+  clutch_in_below_mps: 2.2
+
+sim:
+  dt: 0.01

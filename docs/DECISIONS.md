@@ -56,3 +56,12 @@ A2/A3 = content replacement with valid counter/CRC/period; faults modify the sen
 numpy bit packing, checked bit-exact against `cantools` in tests. Streaming mode uses `cantools` + `python-can`.
 
 **D-017 — Event matching grace = 2 s; false-alarm budget = 1 event/hour (validation normal).** Pre-registered in `07`.
+
+**D-018 — Tyre radius benign = all four wheels.** Wheel-speed ECUs convert rotation with the nominal radius, so a
+radius change scales all reported speeds while the engine-to-wheel relation (both rotation-based) still holds. A
+single-wheel radius change (spare tyre) is physically identical to a `scale_error` fault and is not generated as
+benign; noted as a limitation.
+
+**D-019 — Launch / creep clutch slip.** Below the gear-1 lock-up speed (rpm ≥ idle) the engine is decoupled
+(riding the clutch, common in Indian stop-and-go). The `engine_wheel` check therefore masks a launch zone:
+gear ≤ 1 and v_d < 4.5 m/s (updates the 1.5 m/s value written in 04/06).
