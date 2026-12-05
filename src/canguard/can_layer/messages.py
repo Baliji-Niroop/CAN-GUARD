@@ -62,15 +62,8 @@ class CanConfig(BaseModel):
     def by_name(self, name: str) -> MessageDef:
         return next(m for m in self.messages if m.name == name)
 
-    def by_id(self, can_id: int) -> MessageDef:
-        return next(m for m in self.messages if m.id == can_id)
-
     def message_of_signal(self, signal: str) -> MessageDef:
         return next(m for m in self.messages if any(s.name == signal for s in m.signals))
-
-    @property
-    def signal_names(self) -> list[str]:
-        return [s.name for m in self.messages for s in m.signals]
 
 
 @lru_cache(maxsize=4)

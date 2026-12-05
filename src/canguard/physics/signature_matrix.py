@@ -1,4 +1,4 @@
-"""Signal-by-check signature matrix and culprit ranking (docs/06 §3).
+"""Signal-by-check signature matrix and culprit ranking (docs/design/06 §3).
 
 Two layers:
 1. A qualitative signature (which checks a signal participates in, with sign) — documentation and fallback.
@@ -71,7 +71,7 @@ def static_residuals(x: dict[str, float], p: VehicleParams) -> np.ndarray:
         r4 = (x["eng_rpm"] - n_pred) / max(n_pred, 1000.0)
     else:
         r4 = 0.0
-    r5 = 0.0  # speed_accel: constant offsets have no steady-state effect
+    r5 = x["accel_x"]  # speed_accel: an accelerometer offset shifts it 1:1; constant wheel offsets do not
     delta = np.radians(x["steer_angle"]) / p.steering_ratio
     r6 = yaw - v_ref * delta / (L + p.understeer_gradient * v_ref**2 / G)
     a_pred = float(predicted_accel(x["throttle_pct"], x["brake_press"], g, x["eng_rpm"], v_ref, p,
@@ -141,8 +141,9 @@ def rank_culprits(pattern: np.ndarray, available: np.ndarray, J: np.ndarray | No
     if not scores or scores[0][1] <= 0:
         return Suspects(scores, [])
     top = scores[0][1]
-    tied = [x for x in scores if x[1] >= top - TIE_MARGIN]
-    rest = [x for x in scores if x[1] < top - TIE_MARGIN]
+    margin = TIE_MARGIN * top  # relative: when every match is weak, tiny score gaps must not create huge ties
+    tied = [x for x in scores if x[1] >= top - margin]
+    rest = [x for x in scores if x[1] < top - margin]
     tied.sort(key=lambda x: (-round(tie_keys.get(x[0], (0, 0))[0], 2), -tie_keys.get(x[0], (0, 0))[1]))
     ranking = tied + rest
     return Suspects(ranking, [s for s, _ in tied])

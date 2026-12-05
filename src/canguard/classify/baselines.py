@@ -1,4 +1,4 @@
-"""Baselines for the ablation (docs/06 §8): timing-only rules and ML-only window features (no physics residuals)."""
+"""Baselines for the ablation (docs/design/06 §8): timing-only rules and ML-only window features (no physics residuals)."""
 
 from __future__ import annotations
 

@@ -1,7 +1,0 @@
-class,family,recall,ttd,class_acc_all,n,culprit_top1,culprit_top3,culprit_set
-attack,coordinated,1.0,0.24600000000000222,1.0,1,1.0,1.0,1.0
-attack,ramp,1.0,36.333,0.0,1,1.0,1.0,1.0
-attack,step,1.0,0.008000000000009777,0.0,1,1.0,1.0,1.0
-fault,dropout,1.0,3.084000000000003,0.0,1,0.0,0.0,1.0
-fault,noise_increase,1.0,12.335000000000008,0.0,1,1.0,1.0,1.0
-fault,scale_error,0.0,,0.0,1,,,

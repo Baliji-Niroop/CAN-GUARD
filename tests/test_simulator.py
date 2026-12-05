@@ -19,7 +19,7 @@ P = CFG.vehicle
 
 
 def test_engine_to_wheel_reference_value():
-    # 5th gear at 100 km/h -> ~2940 rpm (docs/04 §3.1)
+    # 5th gear at 100 km/h -> ~2940 rpm (docs/design/04 §3.1)
     n = rpm_from_speed(100 / 3.6, 5, P)
     assert n == pytest.approx(2940, abs=10)
 

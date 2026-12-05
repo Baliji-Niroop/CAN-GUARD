@@ -36,7 +36,7 @@ patent US 11354406 and Lesi et al. (ESCAR USA 2021) on physics-based detection a
 5. missing-signal, noise and parameter-mismatch stress tests and a physics-vs-ML ablation;
 6. Indian driving flavour: stop-and-go city cycles and a generic Indian 5-speed manual hatchback parameter set.
 
-Verified related work: [`docs/02_research_analysis.md`](docs/02_research_analysis.md).
+Verified related work: [`docs/design/02_research_analysis.md`](docs/design/02_research_analysis.md). All documentation: [`docs/README.md`](docs/README.md).
 
 ## Architecture
 ```mermaid
@@ -54,10 +54,10 @@ flowchart LR
   FEAT --> CLS[Decision tree / random forest]
   CLS --> OUT[verdict + suspect + confidence + explanation]
 ```
-Details: [`docs/03_architecture.md`](docs/03_architecture.md), physics in
-[`docs/04_vehicle_model_spec.md`](docs/04_vehicle_model_spec.md), threat model in
-[`docs/05_threat_and_fault_model.md`](docs/05_threat_and_fault_model.md), detector in
-[`docs/06_detection_classification_design.md`](docs/06_detection_classification_design.md).
+Details: [`docs/design/03_architecture.md`](docs/design/03_architecture.md), physics in
+[`docs/design/04_vehicle_model_spec.md`](docs/design/04_vehicle_model_spec.md), threat model in
+[`docs/design/05_threat_and_fault_model.md`](docs/design/05_threat_and_fault_model.md), detector in
+[`docs/design/06_detection_classification_design.md`](docs/design/06_detection_classification_design.md).
 
 ## Quickstart (3 commands)
 ```bash
@@ -80,10 +80,10 @@ Full experiment (1800 runs; ~5 min data+train, ~22 min evaluation with stress te
 - Event precision 0.98; median time to detect 0.21 s (95th pct 11.7 s); false-alarm budget 1 event/h.
 - Culprit localisation (single-target scenarios): top-1 0.747, top-3 0.935, suspect-set 0.922.
 - Attacker levels (recall): A1 0.93, A2 0.87, A3 1.00. Timing-only catches all A1, flooding and suspension but only
-  0.23 of A2. Pre-registered hypotheses and outcomes: [`docs/07_evaluation_plan.md`](docs/07_evaluation_plan.md) §8.
+  0.23 of A2. Pre-registered hypotheses and outcomes: [`docs/design/07_evaluation_plan.md`](docs/design/07_evaluation_plan.md) §8.
 
 All numbers above are copied from [`docs/results/results_summary.md`](docs/results/results_summary.md), which
-`make eval` regenerates; each claim is mapped to its artifact in [`docs/CLAIM_LEDGER.md`](docs/CLAIM_LEDGER.md).
+`make eval` regenerates; each claim is mapped to its artifact in [`docs/project/CLAIM_LEDGER.md`](docs/project/CLAIM_LEDGER.md).
 
 ## Limitations (read these)
 - **Simulated data, and the detector shares the simulator's physics family** — numbers will look better than on a real
@@ -98,7 +98,7 @@ All numbers above are copied from [`docs/results/results_summary.md`](docs/resul
   mostly look like sensor drift); A2 attacks overall are called *attack* only 56 % of the time.
 - **Missing the WheelSpeeds message** drops recall to 0.20. Noise-increase faults are detected only 36 % of the time.
 
-Full list: [`docs/08_limitations_and_ethics.md`](docs/08_limitations_and_ethics.md).
+Full list: [`docs/design/08_limitations_and_ethics.md`](docs/design/08_limitations_and_ethics.md).
 
 ## Repository map
 ```
@@ -107,7 +107,7 @@ src/canguard/   simulator/ can_layer/ physics/ scenarios/ detect/ classify/ eval
 app/            Streamlit dashboard (replay, live virtual-CAN stream, benign demo)
 scripts/        plots, Phase-4 false-alarm gate, audit checks
 tests/          unit + integration tests (physics equations, CAN round trip, splits, metrics, dashboard)
-docs/           design docs 00-09, PROGRESS, DECISIONS, CLAIM_LEDGER, AUDIT, results/ (auto-generated)
+docs/           README (index) · design/ 00-09 · project/ progress, decisions, audit, claims · guides/ · results/
 ```
 
 ## Reproducibility
@@ -120,12 +120,12 @@ docs/           design docs 00-09, PROGRESS, DECISIONS, CLAIM_LEDGER, AUDIT, res
 ## Ethics
 Attack code only manipulates frames of our own simulator for an in-memory table or `python-can`'s *virtual* bus. It
 contains no real-vehicle IDs, no exploit for any product and no code that transmits on physical interfaces. Do not
-connect it to a real vehicle bus. See [`docs/08_limitations_and_ethics.md`](docs/08_limitations_and_ethics.md).
+connect it to a real vehicle bus. See [`docs/design/08_limitations_and_ethics.md`](docs/design/08_limitations_and_ethics.md).
 
 ## Future work (hardware)
 Listen-only CAN adapter, SocketCAN/vendor interface, DBC mapping (e.g. opendbc), recalibration on real logs, C port of
-residuals + CUSUM + a depth-6 tree: [`docs/09_hardware_vision.md`](docs/09_hardware_vision.md). Not a certified
+residuals + CUSUM + a depth-6 tree: [`docs/design/09_hardware_vision.md`](docs/design/09_hardware_vision.md). Not a certified
 product (ISO 26262 / ISO/SAE 21434 context in that doc).
 
 ## License
-MIT (the author may change it). Demo walkthrough: [`docs/demo_script.md`](docs/demo_script.md).
+MIT (the author may change it). Demo walkthrough: [`docs/guides/demo_script.md`](docs/guides/demo_script.md).

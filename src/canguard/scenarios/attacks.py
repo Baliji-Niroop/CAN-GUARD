@@ -1,8 +1,8 @@
-"""Attack injectors as FrameOps on the simulated frame plan (docs/05 §2-3, D-015).
+"""Attack injectors as FrameOps on the simulated frame plan (docs/design/05 §2-3, D-015).
 
 SYNTHETIC ONLY: these functions manipulate rows of an in-memory frame plan produced by our own simulator, for the
 python-can *virtual* bus or offline parquet files. They contain no real-vehicle identifiers and no transmission
-code for physical interfaces (see docs/08).
+code for physical interfaces (see docs/design/08).
 
 A1: extra frames beside the genuine sender (stale counter and/or invalid CRC, doubled rate).
 A2: genuine content replaced with valid counter/CRC/period (compromised sender or rewriting gateway).

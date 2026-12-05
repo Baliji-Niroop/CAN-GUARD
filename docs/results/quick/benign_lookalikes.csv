@@ -1,5 +1,0 @@
-family,n_scenarios,n_runs,alarm_rate,attack_classified_rate
-clutch_slip,23,1,0.21739130434782608,0.0
-payload_change,1,1,1.0,1.0
-tyre_radius_change,1,1,1.0,0.0
-ALL (run level),25,3,1.0,0.3333333333333333

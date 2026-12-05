@@ -1,4 +1,4 @@
-"""Seeded driving-cycle generator (docs/04 §4).
+"""Seeded driving-cycle generator (docs/design/04 §4).
 
 A cycle is a target-speed profile on the simulation grid plus a list of path events (turns, roundabouts,
 lane changes). The `wltc_like` profile only resembles the *shape* of WLTC phases; it is NOT official data.
@@ -28,7 +28,6 @@ class Cycle:
     t: np.ndarray
     v_target: np.ndarray  # m/s
     events: list[PathEvent]
-    bumps: list[float] = field(default_factory=list)  # filled by benign disturbances
 
 
 class _Builder:

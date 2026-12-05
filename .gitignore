@@ -15,3 +15,5 @@ data/*
 artifacts/
 .streamlit/secrets.toml
 .env
+docs/results/quick/
+notebooks/

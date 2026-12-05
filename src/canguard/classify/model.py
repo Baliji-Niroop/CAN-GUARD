@@ -1,5 +1,5 @@
 """Event classifiers: decision tree (primary, explainable) and random forest (reference), sigmoid-calibrated on
-validation events (docs/06 §7)."""
+validation events (docs/design/06 §7)."""
 
 from __future__ import annotations
 

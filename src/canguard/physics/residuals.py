@@ -1,4 +1,4 @@
-"""Noise model for residual normalisation, fitted on VALIDATION NORMAL runs only (docs/06 §2)."""
+"""Noise model for residual normalisation, fitted on VALIDATION NORMAL runs only (docs/design/06 §2)."""
 
 from __future__ import annotations
 

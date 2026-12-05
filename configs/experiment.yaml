@@ -1,4 +1,4 @@
-# Experiment configuration: profiles, splits, seeds, budget, model hyper-parameters (docs/07).
+# Experiment configuration: profiles, splits, seeds, budget, model hyper-parameters (docs/design/07).
 # Thresholds and hyper-parameters are tuned on VALIDATION only; the test split is evaluated once (DECISIONS).
 seeds:                       # run seeds are drawn from disjoint ranges per split (D-024: test starts at 31000)
   train: 10000

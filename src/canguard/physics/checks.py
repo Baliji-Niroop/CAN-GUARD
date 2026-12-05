@@ -1,4 +1,4 @@
-"""Physics-consistency checks (docs/06 §1). Input: 100 Hz signal grid (decoded or measured), nominal parameters.
+"""Physics-consistency checks (docs/design/06 §1). Input: 100 Hz signal grid (decoded or measured), nominal parameters.
 
 Each check returns a residual series; NaN marks samples where the check is masked (not applicable, or an input
 signal is missing). Residuals are causal: only past samples are used (lfilter-based low-pass and lag).

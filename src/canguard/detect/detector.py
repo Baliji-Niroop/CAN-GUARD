@@ -1,4 +1,4 @@
-"""EWMA + CUSUM detection on normalised residuals, timing alarms, and event segmentation (docs/06 §4-5)."""
+"""EWMA + CUSUM detection on normalised residuals, timing alarms, and event segmentation (docs/design/06 §4-5)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Dataset planning, deterministic run building, labels and manifest (docs/05 §6-7).
+"""Dataset planning, deterministic run building, labels and manifest (docs/design/05 §6-7).
 
 A run is fully determined by its spec (labels.json): rebuilding it reproduces the frames bit-exactly (D-029).
 """
@@ -236,9 +236,6 @@ def generate_dataset(profile: str, workers: int | None = None, store_frames: boo
     return man
 
 
-def load_labels(profile: str) -> list[dict]:
-    d = data_dir(profile) / "runs"
-    return [json.loads((p / "labels.json").read_text(encoding="utf-8")) for p in sorted(d.iterdir())]
 
 
 def load_spec(profile: str, run_id: str) -> dict:

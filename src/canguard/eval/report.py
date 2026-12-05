@@ -1,4 +1,4 @@
-"""Evaluation suite + report generation (docs/07). Regenerates every table and figure in docs/results/.
+"""Evaluation suite + report generation (docs/design/07). Regenerates every table and figure in docs/results/.
 
 All numbers are computed from SIMULATED data. Development runs use split="val"; the final numbers use the test
 split exactly once (logged in DECISIONS.md).
@@ -33,8 +33,6 @@ from canguard.eval.runner import (  # noqa: E402
 )
 from canguard.physics.checks import CHECKS  # noqa: E402
 from canguard.utils.config import REPO_ROOT, load_vehicle_config, load_yaml  # noqa: E402
-
-SYSTEMS = ("timing_only", "ml_only", "physics_only", "canguard_dt", "canguard_rf")
 
 
 def results_dir(profile: str) -> Path:

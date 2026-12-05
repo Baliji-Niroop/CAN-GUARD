@@ -1,4 +1,4 @@
-"""Hand-written rules baseline (docs/06 §7). Used by `physics_only` and as a sanity reference."""
+"""Hand-written rules baseline (docs/design/06 §7). Used by `physics_only` and as a sanity reference."""
 
 from __future__ import annotations
 

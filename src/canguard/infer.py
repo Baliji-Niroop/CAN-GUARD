@@ -8,7 +8,7 @@ import joblib
 import pandas as pd
 
 from canguard.classify.explain import explain
-from canguard.detect.analyze import Analysis, Calibration, analyze
+from canguard.detect.analyze import Analysis, Calibration
 from canguard.eval.runner import artifacts_dir
 
 
@@ -39,8 +39,3 @@ def verdicts(an: Analysis, models: dict, model: str = "random_forest") -> list[d
         })
     return out
 
-
-def analyze_frames(frames: pd.DataFrame, duration: float, profile: str = "quick", model: str = "random_forest"):
-    calib, models = load_artifacts(profile)
-    an = analyze(frames, duration, calib)
-    return an, verdicts(an, models, model)

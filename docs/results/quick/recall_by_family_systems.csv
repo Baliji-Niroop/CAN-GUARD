@@ -1,7 +1,0 @@
-class,family,timing_only,physics_only,canguard_dt,canguard_rf,ml_only
-attack,coordinated,0.0,1.0,1.0,1.0,0.0
-attack,ramp,0.0,1.0,1.0,1.0,1.0
-attack,step,1.0,1.0,1.0,1.0,0.0
-fault,dropout,0.0,1.0,1.0,1.0,1.0
-fault,noise_increase,0.0,1.0,1.0,1.0,1.0
-fault,scale_error,0.0,0.0,0.0,0.0,0.0

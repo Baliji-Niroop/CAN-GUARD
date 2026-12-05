@@ -1,4 +1,4 @@
-"""Benign look-alike sampling (docs/04 §3.6, docs/05 §5). World-side changes go into BenignSpec; natural frame-loss
+"""Benign look-alike sampling (docs/design/04 §3.6, docs/design/05 §5). World-side changes go into BenignSpec; natural frame-loss
 bursts are a FrameOp."""
 
 from __future__ import annotations

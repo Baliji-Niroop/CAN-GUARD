@@ -1,4 +1,4 @@
-"""Explainable per-event features (docs/06 §6)."""
+"""Explainable per-event features (docs/design/06 §6)."""
 
 from __future__ import annotations
 

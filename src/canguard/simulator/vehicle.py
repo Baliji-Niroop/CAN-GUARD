@@ -1,4 +1,4 @@
-"""Closed-form vehicle relations (docs/04_vehicle_model_spec.md §3). SI units unless suffixed.
+"""Closed-form vehicle relations (docs/design/04_vehicle_model_spec.md §3). SI units unless suffixed.
 
 Sign convention: positive yaw rate = left turn; positive steering angle = left. Reference speed v is the
 rear-axle-centre forward speed. All functions accept numpy arrays.
@@ -42,11 +42,6 @@ def wheel_speeds(v, yaw_rate, p: VehicleParams):
     fl = np.hypot(v - w * p.track_front_m / 2, lat)
     fr = np.hypot(v + w * p.track_front_m / 2, lat)
     return fl, fr, rl, rr
-
-
-def front_axle_speed(v_ref, yaw_rate, p: VehicleParams):
-    """Front-axle-centre speed predicted from rear-axle-centre speed and yaw."""
-    return np.hypot(np.asarray(v_ref, dtype=float), p.wheelbase_m * np.asarray(yaw_rate, dtype=float))
 
 
 def yaw_rate_ss(v, delta, p: VehicleParams):

@@ -1,4 +1,4 @@
-"""Time-domain vehicle + driver simulation at 100 Hz (docs/04).
+"""Time-domain vehicle + driver simulation at 100 Hz (docs/design/04).
 
 Produces ground truth and measured (sensor-model) signals for the 12 canonical signals. Benign disturbances
 (tyre radius, payload, ABS, clutch slip, speed bumps, low-mu spin) are part of the simulated world.
@@ -7,7 +7,7 @@ Produces ground truth and measured (sensor-model) signals for the 12 canonical s
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -47,9 +47,6 @@ class SimRun:
     meas: pd.DataFrame
     benign: BenignSpec
     windows: dict = field(default_factory=dict)  # benign activity windows actually realised
-
-    def meta(self) -> dict:
-        return {"cycle": self.cycle, "seed": self.seed, "dt": self.dt, "benign": asdict(self.benign)}
 
 
 # ---------- scalar helpers (inlined for loop speed) ----------
