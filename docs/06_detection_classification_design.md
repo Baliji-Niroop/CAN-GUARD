@@ -75,15 +75,16 @@ small forward skips are natural loss), CRC failures, duplicate payloads within o
 | `peak_z`, `mean_abs_z` | magnitude |
 | `resid_noise_ratio` | std of high-passed residual in event / normal σ (noisy faults ≫ 1) |
 | `suspect_flatness` | fraction of exactly repeated consecutive values of the top suspect (stuck-at, fixed spoof) |
-| `suspect_quant_irregularity` | variance of first difference relative to normal (clean spoofs low, noise faults high) |
-| `n_checks`, `n_signals` | checks in alarm; suspects in set |
-| `speed_mean`, `accel_abs_mean`, `steer_abs_mean`, `brake_max` | driving-state context |
-| `jitter_std_ratio` | inter-arrival jitter / nominal |
-| `counter_errors`, `crc_errors`, `rate_ratio_max`, `silence_max` | protocol anomalies |
+| `diff_var_ratio`, `flatness_delta`, `exact_zero_frac`, `at_limit_frac` | log₁₀ variance ratio of first differences vs the 10 s before (clean spoofs low, noise faults high); change in flatness; share of exact zeros; share at the physical sensor range limits |
+| `n_checks`, `n_messages_timing` | checks / messages in alarm |
+| `speed_mean`, `accel_abs_mean`, `steer_abs_mean`, `brake_max`, `throttle_mean` | driving-state context |
+| `jitter_ratio` | inter-arrival jitter of the suspect's message / nominal |
+| `counter_errors`, `crc_errors`, `dup_frames`, `rate_ratio_max`, `gap_max`, `tmsg_<message>` | protocol anomalies |
 | `replay_similarity` | max normalised cross-correlation of the suspect signal in the event vs earlier windows of the run |
 | `return_to_normal` | residual after the event vs before (clean return ≈ 1) |
 | `spike_rate` | z sign changes / s of the top suspect's checks |
-| `culprit_score_top`, `culprit_margin` | localisation confidence |
+| `culprit_score_top`, `culprit_margin`, `n_suspects`, `suspect_group` | localisation confidence |
+| `chk_<check>`, `absmed_<check>` | which checks alarmed; |median z| per check |
 
 ## 7. Classifiers
 Output classes: `normal`, `fault`, `attack`, `benign_disturbance`.

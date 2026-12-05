@@ -65,7 +65,7 @@ python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 python tasks.py setup quick                    # or: make setup quick   (~3 min: data, train, eval on a tiny profile)
 python tasks.py dashboard                      # or: make dashboard     -> http://localhost:8501
 ```
-Full experiment (1800 runs; ~10 min data+train, ~30 min evaluation with stress tests on an 8-worker laptop):
+Full experiment (1800 runs; ~5 min data+train, ~22 min evaluation with stress tests on 8 worker processes):
 `python tasks.py all` (or `make all`). Every `make` target has a `python tasks.py <target>` twin, so `make` is optional
 (Windows friendly). Tests and lint: `python tasks.py lint test`.
 

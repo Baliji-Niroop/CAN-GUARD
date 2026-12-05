@@ -30,6 +30,10 @@ suspect signal(s). Defensive research only, on a simulator.
 `setup` `lint` `test` `quick` `data` `train` `eval` `dashboard` `all` `audit`.
 Local venv: `.venv\Scripts\python` (Windows). Deps pinned in `requirements-lock.txt`.
 
+## Status (2026-12-05)
+All phases 0–10 complete. Results: docs/results/ (test split evaluated once, D-037/D-038); claims: docs/CLAIM_LEDGER.md;
+audit: docs/AUDIT.md. Do not re-tune on test. Pool size capped at 8 workers (16 GB RAM).
+
 ## Resume Protocol
 At the start of every session read `docs/PROJECT_NOTES.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`, then continue
 from the first unchecked item in PROGRESS.md. At the end of every work session update PROGRESS.md and commit.

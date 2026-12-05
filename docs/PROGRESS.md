@@ -14,7 +14,7 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 | 7 Evaluation, ablations, stress, claim ledger | [x] | 2026-12-05 | test split evaluated once (D-037; re-run after crash D-038); CLAIM_LEDGER C1–C20 |
 | 8 Dashboard | [x] | 2026-12-05 | replay / virtual-CAN stream / benign demo; 3 headless AppTest tests; manual session no errors |
 | 9 README, polish, hardware vision | [x] | 2026-12-05 | README results+limitations from artifacts; demo script; dashboard doc |
-| 10 Full audit | [ ] | | |
+| 10 Full audit | [x] | 2026-12-05 | docs/AUDIT.md: 5 Major (4 fixed, 1 documented), 6 Minor; second pass green |
 
 ## Log
 
@@ -70,3 +70,10 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
   docs/results/; hypothesis outcomes in 07 §8; CLAIM_LEDGER; README with results/limitations; limitations updated.
 - Corrected an unverified claim in the demo script ("A3+ largely evades" → it is detected but mostly mislabelled).
 - Next: Phase 10 audit.
+
+### 2026-12-05 — Phase 10
+- Done: fresh-clone reproducibility (identical quick results), audit_checks (determinism, paths, seed stability,
+  shortcut), coverage (metrics tests added), claims walk-through, attack-code review, docs consistency. docs/AUDIT.md.
+- Known issues: detector fragile to parameter mismatch/noise (M4); CI never run on GitHub (m5); see AUDIT.md.
+- Project status: all phases complete. Next steps: per-vehicle calibration / online parameter estimation, real-log
+  sanity check (09), hardware listen-only prototype.
