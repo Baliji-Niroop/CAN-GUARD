@@ -6,7 +6,7 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 |---|---|---|---|
 | 0 Setup and brain | [x] | 2026-12-05 | skeleton, tooling, CI, brain docs |
 | 1 Research analysis + design docs 00–09 | [x] | 2026-12-05 | 12/12 related-work rows verified; consistency checklist passed |
-| 2 Vehicle simulator, cycles, benign disturbances | [ ] | | |
+| 2 Vehicle simulator, cycles, benign disturbances | [x] | 2026-12-05 | 4 cycles, 6 world-side benign disturbances (frame_loss lives in CAN layer); 21 tests pass |
 | 3 CAN layer | [ ] | | |
 | 4 Physics checks, residuals, culprit engine | [ ] | | |
 | 5 Scenario injectors + labeled dataset | [ ] | | |
@@ -26,3 +26,10 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 ### 2026-12-05 — Phase 1
 - Done: docs 00–09, related work verified (caveats in 02 §5), decisions D-007..D-017, consistency grep.
 - Next: Phase 2 simulator (configs/vehicle_hatchback.yaml, simulator package, physics tests, plots).
+
+### 2026-12-05 — Phase 2
+- Done: configs/vehicle_hatchback.yaml, simulator (vehicle relations, cycles, driver, gear/clutch state machine,
+  benign disturbances, sensor model), tests (analytical cases, determinism, per-style consistency, benign effects),
+  plots `docs/results/sim_*_seed1.png`. Sim speed ≈0.4 s per 240 s run.
+- Next: Phase 3 CAN layer.
+- Known issues: driver tracking RMS ≈1 km/h; turns use a simple yaw-rate path model.

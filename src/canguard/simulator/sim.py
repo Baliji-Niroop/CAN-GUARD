@@ -73,7 +73,7 @@ def simulate(
     benign: BenignSpec | None = None,
 ) -> SimRun:
     cfg = cfg or load_vehicle_config()
-    p, d, sp = cfg.vehicle, cfg.driver, cfg.sensors
+    p, d = cfg.vehicle, cfg.driver
     dt = cfg.sim.dt
     if isinstance(cycle, str):
         cycle = generate_cycle(cycle, duration_s, seed, dt)
