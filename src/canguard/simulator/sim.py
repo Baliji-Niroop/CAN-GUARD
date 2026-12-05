@@ -100,6 +100,7 @@ def simulate(
     fzf = p.front_weight_fraction * mass * G
     fzr = (1 - p.front_weight_fraction) * mass * G
     cx = p.long_slip_stiffness
+    yaw_alpha = 1.0 - math.exp(-dt / p.yaw_time_constant_s)
 
     out = {k_: np.zeros(n) for k_ in (
         "v", "a", "yaw", "delta", "rpm", "gear", "clutch", "throttle", "brake",
@@ -196,7 +197,9 @@ def simulate(
         elif mode == "engaged":
             clutch = 0
             can_shift = t - last_shift > d.min_shift_interval_s
-            if (n_pred_cur > n_up and u > -0.2 and gear < 5 and can_shift) or n_pred_cur > p.redline_rpm - 200:
+            if gear >= 2 and n_pred_cur < p.idle_rpm * 1.05 and vt < 3.0:
+                mode, mode_t = "coast", 0.0  # avoid lugging below idle: clutch in
+            elif (n_pred_cur > n_up and u > -0.2 and gear < 5 and can_shift) or n_pred_cur > p.redline_rpm - 200:
                 if gear < 5:
                     shift_from, shift_to = gear, gear + 1
                     mode, mode_t = "shift", 0.0
@@ -213,6 +216,8 @@ def simulate(
                 else:
                     mode, mode_t = "coast", 0.0
             if mode == "shift":
+                clutch = 1
+                gear_rep = shift_from
                 lo, hi = d.shift_duration_s
                 shift_dur = rng.uniform(lo, hi) * (2.2 if benign.harsh_clutch else 1.0)
                 last_shift = t
@@ -253,7 +258,9 @@ def simulate(
         if mode in ("engaged", "slip"):
             gear_rep = gear
             clutch = 0
-        if mode == "engaged" and v < d.clutch_in_below_mps and vt < 0.5 and u < 0:
+        if mode in ("engaged", "slip") and mode_t == 0.0 and clutch == 1:
+            pass
+        elif mode == "engaged" and v < d.clutch_in_below_mps and vt < 0.5 and u < 0:
             mode, mode_t = "coast", 0.0
             clutch = 1
 
@@ -307,8 +314,8 @@ def simulate(
         rpm_t = max(rpm, p.idle_rpm)
         if driving:
             t_e = thr / 100.0 * _tmax(rpm_t, p.peak_torque_nm, p.redline_rpm)
-            if thr < 1.0 and mode == "engaged":
-                t_e -= 6.0 + 0.004 * rpm_t
+            if mode == "engaged":  # closed-throttle drag fades out between 0 and 5 % throttle
+                t_e -= (6.0 + 0.004 * rpm_t) * max(0.0, 1.0 - thr / 5.0)
             f_tr = eta * t_e * ratio / r_true
         else:
             f_tr = 0.0
@@ -360,7 +367,7 @@ def simulate(
         ddel = math.radians(d.steer_rate_deg_s) / p.steering_ratio * dt
         delta += min(max(delta_cmd - delta, -ddel), ddel)
         yaw_ss = v * delta / (p.wheelbase_m + p.understeer_gradient * v * v / G)
-        yaw += (yaw_ss - yaw) * dt / p.yaw_time_constant_s
+        yaw += (yaw_ss - yaw) * yaw_alpha  # exact discretisation of the first-order lag
         heading += yaw * dt
 
         # ---------- wheel speeds (ground speed of wheel periphery) ----------

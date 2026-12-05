@@ -71,3 +71,31 @@ checking, so A1 injections can also distort physics; protocol checks see the CRC
 
 **D-021 — Counter tolerance.** Δcounter mod 16 ∈ {1,2,3} is normal (small forward skips = natural loss);
 anything else is a counter error.
+
+**D-022 — Masking speed = max wheel speed.** Masks keyed on the rear-axle speed could be switched off by spoofing
+the rear wheels to zero; the max of the four wheels cannot (unless all four are spoofed, which `engine_wheel` sees).
+
+**D-023 — Tyre-slip compensation in `wheel_axle`.** Front (driven) traction slip under acceleration produced
+sustained residuals (CUSUM accumulates). Nominal slip from m·a_x + F_res and the tyre slip stiffness is removed.
+Consequence: `wheel_axle` depends on `accel_x` (in the signature).
+
+**D-024 — Seed hygiene.** During Phase 4 development a dev check used seeds 30000–30047 (inside the planned test
+range). The dataset's test split therefore uses seeds from 31000. Dev-holdout checks use 50000+; unit tests 60000+.
+
+**D-025 — Jacobian culprit scoring.** A binary signature with a "quiet-check penalty" mis-ranked small yaw errors
+(wheel checks move < 2σ). Replaced by a context-dependent Jacobian in z-units (finite differences of the static
+check equations) and |cosine| least-squares matching.
+
+**D-026 — Bias tracking with warm-up.** Per-run sensor offsets (e.g. steering ±0.3°) give sustained residuals at
+speed. A slow bias tracker (τ = 60 s, frozen at |z| ≥ 5) plus a 20 s warm-up (τ = 5 s, no alarms) removes them.
+Trade-off: very slow drifts/ramps are partly absorbed (measured in the held-out-family experiment). Scenario
+injections start ≥ 25 s into a run.
+
+**D-027 — Simulator fixes found by residual analysis (Phase 4).** (a) clutch-in instead of lugging below idle;
+(b) clutch flag set on the first sample of a shift; (c) engine drag fades out over 0–5 % throttle instead of an on/off
+switch at 1 % (noisy measured throttle toggled it); (d) exact discretisation of the yaw lag in sim and checks.
+These were genuine modelling artifacts, not tuning to make tests pass.
+
+**D-028 — Threshold margin via 2-fold CV inside validation.** With little validation data the per-check rule
+"≤ budget/7 events/h" means thresholds at the observed maximum; a margin chosen by cross-validation inside the
+validation set guards against tail under-estimation without touching test data.

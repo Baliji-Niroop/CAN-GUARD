@@ -8,7 +8,7 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 | 1 Research analysis + design docs 00–09 | [x] | 2026-12-05 | 12/12 related-work rows verified; consistency checklist passed |
 | 2 Vehicle simulator, cycles, benign disturbances | [x] | 2026-12-05 | 4 cycles, 6 world-side benign disturbances (frame_loss lives in CAN layer); 21 tests pass |
 | 3 CAN layer | [x] | 2026-12-05 | bit-exact vs cantools; batch == virtual-bus stream; 18 tests |
-| 4 Physics checks, residuals, culprit engine | [ ] | | |
+| 4 Physics checks, residuals, culprit engine | [x] | 2026-12-05 | dev-holdout 0 false events in 4.0 h (budget 1/h); 8/8 single-signal spoofs localised top-1 |
 | 5 Scenario injectors + labeled dataset | [ ] | | |
 | 6 Detection, segmentation, features, classifiers, baselines | [ ] | | |
 | 7 Evaluation, ablations, stress, claim ledger | [ ] | | |
@@ -39,3 +39,9 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
   CRC-8 (J1850 check value verified), scheduler with jitter/latency/natural loss/FrameOps hooks, receiver
   (decode, 100 Hz resample, timing stats), virtual-bus streamer + cantools reference decoder.
 - Next: Phase 4 physics checks, residuals, culprit engine.
+
+### 2026-12-05 — Phase 4
+- Done: 7 physics checks (causal), speed-binned noise model, EWMA/CUSUM with bias tracking + warm-up, CV-calibrated
+  thresholds, timing alarms, segmentation, Jacobian culprit engine. Artifact: docs/results/phase4_false_alarm_check.md.
+  Simulator artifacts fixed (D-027). 53 tests pass.
+- Next: Phase 5 scenario injectors + dataset (configs/scenarios.yaml, configs/experiment.yaml, pipeline data step).

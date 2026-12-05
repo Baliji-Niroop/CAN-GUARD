@@ -4,19 +4,20 @@ Pipeline: decoded 100 Hz signals + timing metadata → residuals → z-normalisa
 event segmentation → culprit ranking → event features → classifier → explanation.
 
 ## 1. Physics checks
-Notation: wheel speeds v_FL..v_RR in m/s (decoded km/h ÷ 3.6), v_ref = (v_RL + v_RR)/2 (rear axle, non-driven),
+Masking uses v_mask = max of the four wheel speeds, so spoofing some wheels to zero cannot switch checks off
+(D-022). Notation: wheel speeds v_FL..v_RR in m/s (decoded km/h ÷ 3.6), v_ref = (v_RL + v_RR)/2 (rear axle, non-driven),
 v_d = (v_FL + v_FR)/2 (driven axle), ψ̇ in rad/s, δ = steer_angle/i_s in rad. LP = 2nd-order Butterworth 2 Hz
 (causal, `scipy.signal.lfilter`) applied identically to both sides of each comparison.
 
 | Check id | Residual r(t) | Unit | Masked when | Signals involved (sign of ∂r/∂signal) |
 |---|---|---|---|---|
-| `wheel_front_lr` | (v_FR − v_FL) − ψ̇·t_f | m/s | v_ref < 1 m/s | FL −, FR +, yaw − |
-| `wheel_rear_lr` | (v_RR − v_RL) − ψ̇·t_r | m/s | v_ref < 1 m/s | RL −, RR +, yaw − |
-| `wheel_axle` | v_d − √(v_ref² + (Lψ̇)²) | m/s | v_ref < 1 m/s | FL +, FR +, RL −, RR − |
+| `wheel_front_lr` | (v_FR − v_FL) − (exact rigid-body front difference) | m/s | v_mask < 1 m/s | FL −, FR +, yaw − |
+| `wheel_rear_lr` | (v_RR − v_RL) − ψ̇·t_r | m/s | v_mask < 1 m/s | RL −, RR +, yaw − |
+| `wheel_axle` | v_d − √((v_ref/(1+s_r))² + (Lψ̇)²)·(1+s_f), s_f/s_r = nominal tyre slip from m·LP(a_x)+F_res (D-023) | m/s | v_mask < 1 m/s | FL +, FR +, RL −, RR −, accel − |
 | `engine_wheel` | (n − n_pred(v_d, gear)) / max(n_pred, 1000) | – (relative) | gear = 0, clutch = 1, ≤0.8 s after either, launch zone gear ≤ 1 & v_d < 4.5 m/s (D-019) | rpm +, FL −, FR −, gear ± |
-| `speed_accel` | LP(a_x) − LP(dv_ref/dt) | m/s² | never | accel +, RL −, RR − |
-| `steer_yaw` | LP(ψ̇) − LP(lag_τψ(ψ̇_ss(δ, v_ref))) | rad/s | v_ref < 2 m/s | yaw +, steer − |
-| `pedal_accel` | LP(a_x) − LP(a_pred(throttle, brake, gear, rpm, v_ref)) | m/s² | clutch = 1, gear = 0 | accel +, throttle −, brake +, gear ± |
+| `speed_accel` | LP(a_x) − d/dt LP(v_ref) | m/s² | v_mask < 1 m/s within the last 1 s | accel +, RL −, RR − |
+| `steer_yaw` | LP(ψ̇) − LP(lag_τψ(ψ̇_ss(δ, v_ref))) | rad/s | v_mask < 2 m/s | yaw +, steer − |
+| `pedal_accel` | LP(a_x) − LP(a_pred(throttle, brake, gear, rpm, v_ref)) | m/s² | v_mask < 1, clutch/neutral/launch zone (+0.8 s) | accel +, throttle −, brake +, gear ± |
 
 `a_pred` uses the nominal force model of `04` §3.2 with nominal mass. It is deliberately the weakest check (payload
 and grade change it); its noise σ is estimated accordingly.
@@ -28,19 +29,20 @@ For each check j, σ_j is a robust scale (1.4826 × MAD) of r_j on **validation 
 computed in three speed bins (<20, 20–60, >60 km/h) to absorb speed-dependent noise. z_j(t) = r_j(t)/σ_j(bin(t)).
 Stored in `artifacts/<profile>/calibration.json`.
 
-## 3. Culprit localization (signature matrix)
-Signature matrix Σ ∈ {−1, 0, +1}^{|S|×|C|} from the sign column of the table above (ambiguous-sign entries such as
-`gear` are encoded as 0 in the cosine score but listed as "participates").
+## 3. Culprit localization (signature matrix + Jacobian)
+The qualitative signature Σ ∈ {−1, 0, +1, p}^{|S|×|C|} (sign column of the table above; `p` = participates with
+context-dependent sign) documents which checks see which signal. For scoring, CAN-Guard uses a **context-dependent
+Jacobian** J (D-025): finite differences of the static (steady-state) check equations at the event's operating point
+(median decoded values in the 2 s before onset), divided by the calibrated σ of that speed bin, so J_ij is "z-units
+per unit error on signal i". For the event pattern p_j = median z_j (and q_j = RMS z_j for noisy faults whose median
+is ≈ 0), using only checks available for ≥ 50 % of the event:
 
-For an event, the observed pattern p_j = median over the event of z_j(t), using only checks unmasked for ≥50 % of
-the event. Score per signal i:
+  score_i = max(|cos(p, J_i)|, 0.95·cos(q, |J_i|))
 
-  score_i = |cos(p, Σ_i)| · (1 − penalty_i),  penalty_i = fraction of Σ_i's checks that are quiet (|p_j| < 2).
-
-Absolute cosine is used because the spoof/fault direction is unknown, while the *relative* signs between checks still
-separate e.g. FL from FR. Output: ranking; **suspect set** = all signals with score ≥ score_top − 0.05. Known
-structural ambiguities with the available checks (documented, not hidden): {`throttle_pct`, `brake_press`} share
-only `pedal_accel`; `steer_angle` vs `yaw_rate` are separable only because yaw also enters the wheel checks.
+i.e. least-squares fit of "a constant error on signal i". Signals with no non-zero available J entries fall back to
+a participation score. **Suspect set** = all signals with score ≥ score_top − 0.05. Known structural ambiguities
+(not hidden): {`throttle_pct`, `brake_press`} only enter `pedal_accel`; `steer_angle` vs `yaw_rate` separate only when
+the yaw error is large enough to move the wheel checks; `speed_accel` sees constant wheel offsets only at onset.
 If timing anomalies dominate an event (§4), the suspects are the signals of the anomalous message(s).
 
 ## 4. Timing / counter / CRC checks
@@ -49,14 +51,19 @@ small forward skips are natural loss), CRC failures, duplicate payloads within o
 (no frame for > 5 periods). Timing z-scores use validation-normal statistics of the frame-count ratio.
 
 ## 5. Detection
-- EWMA on z_j with λ = 0.1 (≈ 0.1 s memory at 100 Hz) to suppress single-sample noise.
-- Two-sided CUSUM on the EWMA output: S⁺ = max(0, S⁺ + z̃ − k), S⁻ = max(0, S⁻ − z̃ − k), k = 1.0;
-  alarm when max(S⁺, S⁻) > h_j.
-- h_j is calibrated by bisection on validation normal runs so that the **merged** event rate is ≤ the false-alarm
-  budget (`07`): 1 false event per hour of normal driving.
-- Timing alarm: any CRC failure, any counter error, silence, or frame-count ratio > 1.5 sustained 200 ms.
-- **Segmentation:** union of all alarms; gaps < 1.0 s merged; an event closes after 1.0 s without alarms; events
-  < 0.1 s dropped. Each event records onset, end, involved checks and messages.
+- Per check and sample: deviation d = r − centre(speed bin); slowly tracked bias b (τ = 60 s) is subtracted:
+  x = (d − b)/σ(bin). b adapts only while |x| < 5 (frozen during anomalies). During the first 20 s of valid data
+  b adapts fast (τ = 5 s) and no alarm is raised (learns per-run sensor offsets; D-026). Scenario injections start
+  ≥ 25 s into a run.
+- EWMA on x with λ = 0.1; two-sided CUSUM on the EWMA output: S⁺ = max(0, S⁺ + x̃ − k), S⁻ = max(0, S⁻ − x̃ − k),
+  k = 1.0; alarm when max(S⁺, S⁻) > h_j. Masked samples reset the statistics.
+- h_j calibration on validation normal runs: per check the smallest h giving ≤ budget/7 events/h, times a safety
+  margin; then a common scale-up until the merged rate meets the budget. The margin is chosen by **2-fold
+  cross-validation inside the validation set** (smallest margin in {1.0 … 3.0} meeting the budget on both held-out
+  folds) — never by looking at test data.
+- Timing alarm: any CRC failure, any counter error, silence > 5 periods, or frame-count ratio > 1.5 for 200 ms.
+- **Segmentation:** union of all alarms; gaps < 1.0 s merged; events < 0.1 s dropped. Each event records onset,
+  end, involved checks and messages.
 
 ## 6. Event features (all explainable)
 | Feature | Meaning |

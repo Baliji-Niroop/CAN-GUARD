@@ -86,9 +86,8 @@ def predicted_accel(throttle_pct, brake_bar, gear, rpm, v, p: VehicleParams, eng
     ratio = np.nan_to_num(gear_ratio(p, gear), nan=0.0)
     if engaged is None:
         engaged = gear > 0
-    t_eng = np.asarray(throttle_pct) / 100.0 * max_engine_torque(rpm, p) - engine_drag_torque(rpm) * (
-        np.asarray(throttle_pct) < 1.0
-    )
+    thr = np.asarray(throttle_pct, dtype=float)
+    t_eng = thr / 100.0 * max_engine_torque(rpm, p) - engine_drag_torque(rpm) * np.clip(1.0 - thr / 5.0, 0.0, 1.0)
     f_tr = np.where(engaged, p.driveline_efficiency * t_eng * ratio / p.tyre_radius_m, 0.0)
     f_br = p.mass_kg * p.brake_gain * np.asarray(brake_bar)
     a = (f_tr - f_br - resistance_force(v, p)) / p.mass_kg
