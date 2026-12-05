@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+# generated data (keep only the tiny committed sample)
+data/*
+!data/.gitkeep
+!data/sample/
+artifacts/
+.streamlit/secrets.toml
+.env
