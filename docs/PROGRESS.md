@@ -7,7 +7,7 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
 | 0 Setup and brain | [x] | 2026-12-05 | skeleton, tooling, CI, brain docs |
 | 1 Research analysis + design docs 00–09 | [x] | 2026-12-05 | 12/12 related-work rows verified; consistency checklist passed |
 | 2 Vehicle simulator, cycles, benign disturbances | [x] | 2026-12-05 | 4 cycles, 6 world-side benign disturbances (frame_loss lives in CAN layer); 21 tests pass |
-| 3 CAN layer | [ ] | | |
+| 3 CAN layer | [x] | 2026-12-05 | bit-exact vs cantools; batch == virtual-bus stream; 18 tests |
 | 4 Physics checks, residuals, culprit engine | [ ] | | |
 | 5 Scenario injectors + labeled dataset | [ ] | | |
 | 6 Detection, segmentation, features, classifiers, baselines | [ ] | | |
@@ -33,3 +33,9 @@ Status legend: [ ] todo · [~] in progress · [x] done (gate passed)
   plots `docs/results/sim_*_seed1.png`. Sim speed ≈0.4 s per 240 s run.
 - Next: Phase 3 CAN layer.
 - Known issues: driver tracking RMS ≈1 km/h; turns use a simple yaw-rate path model.
+
+### 2026-12-05 — Phase 3
+- Done: configs/can_messages.yaml + generated configs/can_messages.dbc, vectorised codec (bit-exact vs cantools),
+  CRC-8 (J1850 check value verified), scheduler with jitter/latency/natural loss/FrameOps hooks, receiver
+  (decode, 100 Hz resample, timing stats), virtual-bus streamer + cantools reference decoder.
+- Next: Phase 4 physics checks, residuals, culprit engine.

@@ -1,0 +1,48 @@
+# CAN message definitions -> generated can_messages.dbc. 11-bit IDs, 8-byte frames, Intel (little-endian) bit order.
+# Every message: 4-bit rolling counter (bits 48-51) and CRC-8 (bits 56-63). The CRC scheme is ILLUSTRATIVE
+# (AUTOSAR-E2E-like), not AUTOSAR E2E or SecOC: CRC-8 SAE J1850, poly 0x1D, init 0xFF, xor-out 0xFF, computed over
+# [CAN-ID low byte, CAN-ID high byte, data bytes 0..6].
+bus:
+  bitrate: 500000
+  latency_ms: [0.25, 0.6]        # transmission + arbitration queueing, uniform
+  natural_loss_prob: 0.00002     # per frame, i.i.d. (rare); bursts are the `frame_loss` benign scenario
+counter: {start: 48, length: 4}
+crc: {start: 56, length: 8, poly: 0x1D, init: 0xFF, xor_out: 0xFF}
+messages:
+  - name: WheelSpeeds
+    id: 0x0A0
+    period_ms: 10
+    jitter_ms: 0.15
+    signals:
+      - {name: whl_spd_fl, start: 0,  length: 12, factor: 0.0625, offset: 0, signed: false, min: 0, max: 255.9, unit: km/h}
+      - {name: whl_spd_fr, start: 12, length: 12, factor: 0.0625, offset: 0, signed: false, min: 0, max: 255.9, unit: km/h}
+      - {name: whl_spd_rl, start: 24, length: 12, factor: 0.0625, offset: 0, signed: false, min: 0, max: 255.9, unit: km/h}
+      - {name: whl_spd_rr, start: 36, length: 12, factor: 0.0625, offset: 0, signed: false, min: 0, max: 255.9, unit: km/h}
+  - name: EngineData
+    id: 0x0C0
+    period_ms: 10
+    jitter_ms: 0.15
+    signals:
+      - {name: eng_rpm,   start: 0,  length: 16, factor: 0.25, offset: 0, signed: false, min: 0, max: 16383, unit: rpm}
+      - {name: gear,      start: 16, length: 4,  factor: 1,    offset: 0, signed: false, min: 0, max: 7, unit: ""}
+      - {name: clutch_sw, start: 20, length: 1,  factor: 1,    offset: 0, signed: false, min: 0, max: 1, unit: ""}
+  - name: Pedals
+    id: 0x110
+    period_ms: 20
+    jitter_ms: 0.3
+    signals:
+      - {name: throttle_pct, start: 0,  length: 10, factor: 0.1,  offset: 0, signed: false, min: 0, max: 102.3, unit: "%"}
+      - {name: brake_press,  start: 16, length: 12, factor: 0.05, offset: 0, signed: false, min: 0, max: 204.75, unit: bar}
+  - name: Steering
+    id: 0x120
+    period_ms: 10
+    jitter_ms: 0.15
+    signals:
+      - {name: steer_angle, start: 0, length: 16, factor: 0.1, offset: 0, signed: true, min: -3276.8, max: 3276.7, unit: deg}
+  - name: Dynamics
+    id: 0x130
+    period_ms: 20
+    jitter_ms: 0.3
+    signals:
+      - {name: accel_x,  start: 0,  length: 16, factor: 0.001, offset: 0, signed: true, min: -32.768, max: 32.767, unit: m/s2}
+      - {name: yaw_rate, start: 16, length: 16, factor: 0.01,  offset: 0, signed: true, min: -327.68, max: 327.67, unit: deg/s}

@@ -65,3 +65,9 @@ benign; noted as a limitation.
 **D-019 — Launch / creep clutch slip.** Below the gear-1 lock-up speed (rpm ≥ idle) the engine is decoupled
 (riding the clutch, common in Indian stop-and-go). The `engine_wheel` check therefore masks a launch zone:
 gear ≤ 1 and v_d < 4.5 m/s (updates the 1.5 m/s value written in 04/06).
+
+**D-020 — Signal reconstruction uses all frames, including bad-CRC ones.** Models legacy receivers without E2E
+checking, so A1 injections can also distort physics; protocol checks see the CRC/counter errors separately.
+
+**D-021 — Counter tolerance.** Δcounter mod 16 ∈ {1,2,3} is normal (small forward skips = natural loss);
+anything else is a counter error.
