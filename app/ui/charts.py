@@ -11,20 +11,22 @@ import plotly.graph_objects as go
 from canguard.physics.checks import CHECKS
 from ui.content import CHECKS_INFO, SIGNALS_INFO, VERDICTS
 
-SERIES = ["#257de0", "#f47230", "#00b894"]  # validated slots 1-3 (all-pairs pass, light mode)
-TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e8eb"
-BLUES = [[0.0, "#ffffff"], [0.3, "#cce3fd"], [0.5, "#84b9f3"], [0.7, "#338ced"], [0.85, "#1b64be"], [1.0, "#0e3d7e"]]
+SERIES = ["#7cc4ff", "#b7bcc4", "#6b7078"]  # one accent series, rest neutral steps
+TEXT, TEXT2, GRID = "#e6e6e3", "#a3a6ab", "rgba(230,230,227,.08)"
+BG = "rgba(0,0,0,0)"
+MONO = "IBM Plex Mono, monospace"
+BLUES = [[0.0, "#17191c"], [0.3, "#1f3a52"], [0.5, "#2f6b99"], [0.7, "#5aa5d6"], [0.85, "#9fd3f5"], [1.0, "#e6f4ff"]]
 
 
 def _layout(fig: go.Figure, height: int, title: str = "", xtitle: str = "", ytitle: str = "") -> go.Figure:
     fig.update_layout(
         height=height, margin={"l": 8, "r": 8, "t": 36 if title else 8, "b": 8},
         title={"text": title, "font": {"size": 14, "color": TEXT}, "x": 0, "xanchor": "left"},
-        plot_bgcolor="#ffffff", paper_bgcolor="#ffffff", font={"color": TEXT2, "size": 12},
-        hoverlabel={"bgcolor": "#ffffff", "font_color": TEXT}, transition_duration=0,
+        plot_bgcolor=BG, paper_bgcolor=BG, font={"color": TEXT2, "size": 12, "family": MONO},
+        hoverlabel={"bgcolor": "#1e2024", "font_color": TEXT, "bordercolor": "rgba(230,230,227,.15)"}, transition_duration=0,
         legend={"orientation": "h", "y": 1.02, "yanchor": "bottom", "x": 1, "xanchor": "right"},
     )
-    fig.update_xaxes(title=xtitle, gridcolor=GRID, zeroline=False, showline=True, linecolor="#c9ccd1")
+    fig.update_xaxes(title=xtitle, gridcolor=GRID, zeroline=False, showline=True, linecolor="rgba(230,230,227,.18)")
     fig.update_yaxes(title=ytitle, gridcolor=GRID, zeroline=False)
     return fig
 
@@ -48,8 +50,8 @@ def signals(grid: pd.DataFrame, names: list[str], verdicts: list[dict], labels: 
     for s in (labels or {}).get("scenarios", []):
         if s["end"] < x0 or s["start"] > x1:
             continue
-        fig.add_vrect(x0=s["start"], x1=s["end"], fillcolor="#9aa0a6", opacity=0.12, line_width=0, layer="below",
-                      annotation_text=f"ground truth: {s['family'].replace('_', ' ')}", annotation_position="top left",
+        fig.add_vrect(x0=s["start"], x1=s["end"], fillcolor="#e6e6e3", opacity=0.07, line_width=0, layer="below",
+                      annotation_text=f"actual: {s['family'].replace('_', ' ')}", annotation_position="top left",
                       annotation_font={"size": 11, "color": TEXT2})
     for k, v in enumerate(verdicts):
         if v["t_off"] < x0 or v["t_on"] > x1:
@@ -69,10 +71,10 @@ def residual_heatmap(grid: pd.DataFrame, z: np.ndarray, window: tuple[float, flo
     names = [CHECKS_INFO[c][0] for c in CHECKS]
     fig = go.Figure(go.Heatmap(
         z=np.clip(zz, 0, 10), x=t[m][::step], y=names, colorscale=BLUES, zmin=0, zmax=10,
-        colorbar={"title": {"text": "σ", "side": "top"}, "tickvals": [0, 3, 10], "ticktext": ["0", "3 (unusual)", "≥10"],
+        colorbar={"title": {"text": "σ", "side": "top"}, "tickvals": [0, 3, 10], "ticktext": ["0", "3", "10+"], "outlinewidth": 0,
                   "thickness": 12},
         hovertemplate="%{y}<br>t = %{x:.1f} s<br>deviation %{z:.1f}σ<extra></extra>", xgap=0, ygap=2))
-    fig.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)")
+    fig.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)", tickfont={"family": "IBM Plex Sans"})
     return _layout(fig, 280, "", "time [s]", "")
 
 
@@ -80,8 +82,8 @@ def suspect_bars(ranking: list[tuple[str, float]], culprit: str | None) -> go.Fi
     rk = ranking[:6][::-1]
     labels = [SIGNALS_INFO.get(s, (s, ""))[0] for s, _ in rk]
     vals = [float(x) for _, x in rk]
-    colors = [SERIES[0] if s == culprit else "#c4c8ce" for s, _ in rk]
-    fig = go.Figure(go.Bar(x=vals, y=labels, orientation="h", marker={"color": colors, "cornerradius": 4},
+    colors = [SERIES[0] if s == culprit else "#4a4e55" for s, _ in rk]
+    fig = go.Figure(go.Bar(x=vals, y=labels, orientation="h", marker={"color": colors, "cornerradius": 3},
                            text=[f"{v:.2f}" for v in vals], textposition="outside", cliponaxis=False,
                            hovertemplate="%{y}: fingerprint match %{x:.2f}<extra></extra>"))
     fig.update_xaxes(range=[0, 1.15], tickvals=[0, 0.5, 1])
@@ -90,10 +92,10 @@ def suspect_bars(ranking: list[tuple[str, float]], culprit: str | None) -> go.Fi
 
 def probability_bars(probs: dict) -> go.Figure:
     order = ["attack", "fault", "benign_disturbance", "normal"]
-    labels = [f"{VERDICTS[c]['icon']} {VERDICTS[c]['label']}" for c in order][::-1]
+    labels = [VERDICTS[c]["label"] for c in order][::-1]
     vals = [float(probs.get(c, 0)) for c in order][::-1]
     colors = [VERDICTS[c]["color"] for c in order][::-1]
-    fig = go.Figure(go.Bar(x=vals, y=labels, orientation="h", marker={"color": colors, "cornerradius": 4},
+    fig = go.Figure(go.Bar(x=vals, y=labels, orientation="h", marker={"color": colors, "cornerradius": 3},
                            text=[f"{v:.0%}" for v in vals], textposition="outside", cliponaxis=False,
                            hovertemplate="%{y}: %{x:.0%}<extra></extra>"))
     fig.update_xaxes(range=[0, 1.15], tickformat=".0%", tickvals=[0, 0.5, 1])
@@ -105,7 +107,7 @@ def timeline(verdicts: list[dict], labels: dict | None, duration: float, selecte
     rows = ["CAN-Guard said"] + (["Actually happened"] if labels is not None else [])
     for s in (labels or {}).get("scenarios", []):
         fig.add_trace(go.Bar(x=[max(s["end"] - s["start"], 0.4)], base=[s["start"]], y=["Actually happened"],
-                             orientation="h", marker={"color": "#9aa0a6", "cornerradius": 3}, showlegend=False,
+                             orientation="h", marker={"color": "#6b7078", "cornerradius": 3}, showlegend=False,
                              hovertemplate=f"{s['family'].replace('_', ' ')} ({s['class']})<br>"
                                            f"{s['start']:.1f}–{s['end']:.1f} s<extra></extra>"))
     seen = set()
@@ -113,7 +115,7 @@ def timeline(verdicts: list[dict], labels: dict | None, duration: float, selecte
         meta = VERDICTS[v["verdict"]]
         fig.add_trace(go.Bar(
             x=[max(v["t_off"] - v["t_on"], 0.4)], base=[v["t_on"]], y=["CAN-Guard said"], orientation="h",
-            name=f"{meta['icon']} {meta['label']}", legendgroup=v["verdict"], showlegend=v["verdict"] not in seen,
+            name=meta["label"], legendgroup=v["verdict"], showlegend=v["verdict"] not in seen,
             marker={"color": meta["color"], "line": {"width": 2 if k == selected else 0, "color": TEXT},
                     "cornerradius": 3},
             hovertemplate=f"#{k + 1} {meta['label']} ({v['confidence']:.0%})<br>{v['t_on']:.1f}–{v['t_off']:.1f} s"
@@ -129,9 +131,9 @@ def metric_bars(df: pd.DataFrame, col: str, highlight: str | None, fmt: str = ".
                 label_map: dict | None = None) -> go.Figure:
     d = df[[col]].dropna().iloc[::-1]
     names = [(label_map or {}).get(i, i) for i in d.index]
-    colors = [SERIES[0] if highlight is None or i == highlight else "#c4c8ce" for i in d.index]
+    colors = [SERIES[0] if highlight is None or i == highlight else "#4a4e55" for i in d.index]
     vals = d[col].astype(float).tolist()
-    fig = go.Figure(go.Bar(x=vals, y=names, orientation="h", marker={"color": colors, "cornerradius": 4},
+    fig = go.Figure(go.Bar(x=vals, y=names, orientation="h", marker={"color": colors, "cornerradius": 3},
                            text=[format(v, fmt) for v in vals], textposition="outside", cliponaxis=False,
                            hovertemplate="%{y}: %{x:" + fmt + "}<extra></extra>"))
     top = xmax if xmax is not None else max(vals + [1e-9]) * 1.25
@@ -143,6 +145,6 @@ def line_xy(x: list, ys: dict[str, list], xtitle: str, ytitle: str, height: int 
     fig = go.Figure()
     for i, (name, y) in enumerate(list(ys.items())[:3]):
         fig.add_trace(go.Scatter(x=x, y=y, name=name, mode="lines+markers", line={"width": 2, "color": SERIES[i]},
-                                 marker={"size": 8, "line": {"width": 2, "color": "#ffffff"}},
+                                 marker={"size": 8, "line": {"width": 2, "color": "#111214"}},
                                  hovertemplate=f"{name}: %{{y:.2f}}<br>{xtitle} %{{x}}<extra></extra>"))
     return _layout(fig, height, "", xtitle, ytitle)

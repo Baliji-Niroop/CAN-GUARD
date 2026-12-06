@@ -12,9 +12,8 @@ from ui.components import how_to_read, page_header, sidebar  # noqa: E402
 from ui.content import ATTACKER_LEVELS, FAMILY_INFO, SIGNALS_INFO  # noqa: E402
 from ui.data import result_table  # noqa: E402
 
-page_header("Results & limits",
-            "Measured on simulated test drives the model never saw (evaluated once). Strengths first, then the weak "
-            "spots — both matter.")
+page_header("Results and limits",
+            "Measured once on simulated test drives the model never saw. Strengths first, then where it breaks.")
 sidebar()
 
 main = result_table("main_results")
@@ -35,7 +34,7 @@ METRICS = {
     "macro_f1_4class": ("Overall verdict score", "Macro-F1 over all four verdicts.", ".2f", 1),
 }
 
-st.subheader("1 · CAN-Guard vs simpler methods")
+st.subheader("CAN-Guard vs simpler methods")
 m = st.radio("Metric", list(METRICS), format_func=lambda k: METRICS[k][0], horizontal=True,
              help="Choose which number to compare across the five systems.")
 title, expl, fmt, xmax = METRICS[m]
@@ -58,7 +57,7 @@ with st.expander("Full comparison table"):
                              {"event_precision": "Event precision", "ttd_median_s": "Median time to detect [s]"}),
                  width="stretch")
 
-st.subheader("2 · Per attack / fault type")
+st.subheader("By attack and fault type")
 fam = result_table("per_family_canguard_rf")
 if fam is not None:
     fam = fam.reset_index()
@@ -75,7 +74,7 @@ if fam is not None:
         f"**{x.family.replace('_', ' ')}** ({FAMILY_INFO.get(x.family, '')}) — {x.class_acc_all:.0%} correct"
         for x in worst.itertuples()) + ". Slow ramps look exactly like sensor drift.")
 
-st.subheader("3 · Attacker levels and stealth")
+st.subheader("Attacker levels and stealth")
 lv, stl = result_table("attacker_levels"), result_table("stealth_analysis")
 if lv is not None:
     cols = st.columns(3)
@@ -95,7 +94,7 @@ if stl is not None and len(stl) >= 2:
                 "called an attack — the rest look like faults. An attacker who controls *every* related signal can "
                 "beat physics checks; that is a fundamental limit.")
 
-st.subheader("4 · Robustness — where it breaks")
+st.subheader("Robustness")
 c1, c2 = st.columns(2, gap="large")
 noise = result_table("noise_sweep")
 if noise is not None:
@@ -124,10 +123,10 @@ if miss is not None:
                     config={"displayModeBar": False}, key="miss")
     st.caption(f"Detection rate with that input removed (normal: {r['recall_all']:.0%}). Losing the wheel-speed "
                f"message is the worst case ({miss.loc['msg:WheelSpeeds', 'recall_all']:.0%}).")
-how_to_read("Blue bar = the reference setting; grey = the variations. These stress tests use the same unseen test "
+how_to_read("Accent bar = the reference setting; grey = the variations. These stress tests use the same unseen test "
             "drives with one thing changed.")
 
-st.subheader("5 · What these numbers do NOT show")
+st.subheader("What these numbers do not show")
 st.markdown("- Everything is **simulated**, and the detector uses the same physics family as the simulator, so real "
             "cars will be harder.\n- No real ECU, gateway or proprietary signal definition was involved.\n"
             "- Counters/CRC here are illustrative, not real cryptographic protection (AUTOSAR SecOC).\n"

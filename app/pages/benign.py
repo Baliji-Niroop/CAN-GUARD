@@ -14,8 +14,7 @@ from ui.content import BENIGN_INFO, VERDICTS  # noqa: E402
 from ui.data import analyse_spec, result_table  # noqa: E402
 
 page_header("Benign look-alikes",
-            "Hard braking, wheel spin or a new tyre make the physics look 'wrong' — but nobody is attacking. "
-            "A useful detector must not cry wolf here. Pick an effect and see what CAN-Guard does.")
+            "Hard braking, wheel spin and new tyres disturb the physics without any attack. A useful detector must stay quiet here.")
 profile = require_models()
 
 step(1, "Pick a driving effect")
@@ -40,17 +39,17 @@ if not res.labels["scenarios"]:
     st.warning("The effect did not occur in this simulated drive (e.g. speed never high enough for ABS). "
                "Try another seed.")
 if n_att:
-    st.error(f"❌ {n_att} of {len(res.verdicts)} event(s) were called a cyberattack — a false accusation.")
+    st.error(f"{n_att} of {len(res.verdicts)} event(s) were called a cyberattack — a false accusation.")
 elif res.verdicts:
     n_flt = len(res.verdicts) - n_ben
-    st.success(f"✅ No attack alarm. {len(res.verdicts)} event(s) raised, {n_ben} rated harmless"
+    st.success(f"No attack alarm. {len(res.verdicts)} event(s) raised, {n_ben} rated harmless"
                + (f", {n_flt} rated a possible sensor fault (worth a look, not a security incident)." if n_flt else "."))
 else:
-    st.success("✅ No events at all: the effect stayed within what the physics checks tolerate.")
+    st.success("No events at all: the effect stayed within what the physics checks tolerate.")
 st.plotly_chart(charts.timeline(res.verdicts, res.labels, res.duration), width="stretch",
                 config={"displayModeBar": False}, key="ben_tl")
 how_to_read("Grey = when the simulator applied the effect. Coloured = CAN-Guard events. For benign effects the goal "
-            f"is: no {VERDICTS['attack']['icon']} red bars. Green ({VERDICTS['benign_disturbance']['label']}) or no "
+            f"is: no red bars. Green ({VERDICTS['benign_disturbance']['label']}) or no "
             "bar at all is ideal.")
 
 tbl = result_table("benign_lookalikes")

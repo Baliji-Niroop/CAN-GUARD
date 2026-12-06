@@ -11,21 +11,21 @@ import streamlit as st  # noqa: E402
 from ui.components import page_header, sidebar  # noqa: E402
 from ui.content import ATTACKER_LEVELS, CHECKS_INFO, GLOSSARY, SIGNALS_INFO  # noqa: E402
 
-page_header("How it works", "The whole pipeline in plain words — no maths needed.")
+page_header("How it works", "The pipeline in plain words, no maths needed.")
 sidebar()
 
 st.subheader("The pipeline")
 st.graphviz_chart(r"""
 digraph G { rankdir=TB; bgcolor="transparent"; nodesep=0.35; ranksep=0.45;
- node [shape=box style="rounded,filled" fillcolor="#f4f6f9" color="#c9ccd1" fontname="Helvetica" fontsize=13
+ node [shape=box style="rounded,filled" fillcolor="#17191c" color="#3a3d43" fontcolor="#e6e6e3" fontname="Helvetica" fontsize=13
        margin="0.18,0.08"];
- edge [color="#8a8f96"];
+ edge [color="#6b7078"];
  sim [label="1. Simulated car\n(driver, physics, sensors)"]; inj [label="2. Faults & attacks\ninjected"];
  can [label="3. CAN frames\n(counters, CRC, timing)"]; dec [label="4. Decode → 12 signals\n+ timing statistics"];
  phy [label="5a. 7 physics checks\n(how wrong, in σ)"]; tim [label="5b. Timing / counter /\nchecksum rules"];
  det [label="6. Event detector\n(CUSUM)"]; cul [label="7a. Culprit engine\n(fingerprints)"];
  cls [label="7b. Classifier\n(random forest)"];
- out [label="8. Verdict + suspect + confidence + explanation" fillcolor="#e8f1fd" color="#257de0"];
+ out [label="8. Verdict + suspect + confidence + explanation" fillcolor="#1f3a52" color="#7cc4ff" fontcolor="#e6e6e3"];
  {rank=same; sim; inj; can; dec;} {rank=same; phy; tim;} {rank=same; cul; cls;}
  sim->inj->can->dec; dec->phy; dec->tim; phy->det; tim->det; det->cul; det->cls; cul->cls; cls->out; }
 """, width="stretch")

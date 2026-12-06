@@ -5,22 +5,22 @@ from __future__ import annotations
 # --- verdicts: label, icon, colour (status palette; always shown with icon + label), meaning, action ---
 VERDICTS = {
     "attack": {
-        "label": "Cyberattack suspected", "icon": "🛑", "color": "#dc3c3d", "tint": "#fbe9e9",
+        "label": "Attack suspected", "icon": "", "color": "#ef6b6b", "tint": "rgba(239,107,107,.12)",
         "meaning": "The value is being lied about: someone is sending fake data on the bus.",
         "action": "Treat as a security incident: log it, alert, and stop trusting this signal for safety functions.",
     },
     "fault": {
-        "label": "Sensor fault", "icon": "🔧", "color": "#c25a1c", "tint": "#fdf0e8",
+        "label": "Sensor fault", "icon": "", "color": "#e0a458", "tint": "rgba(224,164,88,.12)",
         "meaning": "The sensor or its wiring is broken; the value is wrong but nobody is attacking.",
         "action": "Workshop visit: check the sensor, connector and wiring named below.",
     },
     "benign_disturbance": {
-        "label": "Benign driving effect", "icon": "🛞", "color": "#08861c", "tint": "#e7f6ea",
+        "label": "Benign driving effect", "icon": "", "color": "#5fbf8a", "tint": "rgba(95,191,138,.12)",
         "meaning": "Physics really changed (hard braking, wheel spin, speed bump, tyre change). Not a problem.",
         "action": "No action. Informational only.",
     },
     "normal": {
-        "label": "Noise / no real problem", "icon": "⚪", "color": "#6b6b6b", "tint": "#f1f1f1",
+        "label": "Noise", "icon": "", "color": "#8b8f96", "tint": "rgba(139,143,150,.14)",
         "meaning": "A small blip that most likely is just measurement noise.",
         "action": "No action.",
     },

@@ -14,15 +14,14 @@ from ui.data import analyse_saved, run_index  # noqa: E402
 from ui.interpret import signal_name, truth_check  # noqa: E402
 
 page_header("Investigate a drive",
-            "Pick one simulated drive. You'll see what the simulator really did, what CAN-Guard concluded, and the "
-            "reasoning behind every verdict.")
+            "Pick a simulated drive to compare what the simulator did with what CAN-Guard concluded, and why.")
 profile = require_models()
 idx = run_index(profile)
 
 # ---------------- step 1: choose ----------------
 step(1, "Choose a drive")
-WHAT = {"attack": "🛑 Attack injected", "fault": "🔧 Fault injected", "benign": "🛞 Benign effect only",
-        "normal": "⚪ Normal driving"}
+WHAT = {"attack": "Attack injected", "fault": "Fault injected", "benign": "Benign effect only",
+        "normal": "Normal driving"}
 c1, c2, c3 = st.columns([1.2, 1.3, 2])
 with c1:
     split = st.radio("Which drives", ["test", "all"], horizontal=True,
@@ -82,14 +81,13 @@ with b:
         n_ok += bool(ok)
         conf = f"{v['confidence']:.0%}"
         st.markdown(f"#{k + 1} · {v['t_on']:.1f}–{v['t_off']:.1f} s &nbsp; {badge(v['verdict'], conf)}"
-                    f" &nbsp; {signal_name(v['culprit'])} {'✅' if ok else '❌'}", unsafe_allow_html=True)
+                    f" &nbsp; {signal_name(v['culprit'])} {'(correct)' if ok else '(wrong)'}", unsafe_allow_html=True)
     if res.verdicts:
-        st.caption(f"{n_ok} of {len(res.verdicts)} events match the ground truth (✅ = verdict class correct).")
+        st.caption(f"{n_ok} of {len(res.verdicts)} events match the ground truth (correct means the verdict class matches the simulator).")
 st.plotly_chart(charts.timeline(res.verdicts, res.labels, res.duration), width="stretch",
                 config={"displayModeBar": False}, key="tl")
-how_to_read("Top row: when CAN-Guard raised events, coloured by verdict. Bottom row: when the simulator actually "
-            "injected something (grey). Good behaviour = coloured bars on top of grey bars, with the right colour, "
-            "and nothing elsewhere. Hover a bar for details.")
+how_to_read("Top row: events CAN-Guard raised, coloured by verdict. Bottom row: what the simulator injected (grey). "
+            "Good behaviour is coloured bars over grey bars with the right colour, and nothing elsewhere.")
 
 # ---------------- step 3: explain ----------------
 step(3, "Why — the full explanation of one event")
@@ -103,7 +101,7 @@ else:
                      key=f"event_{profile}_{run_id}", help="Choose which detected event to explain in detail.")
     event_report(res, k, "inv")
 
-with st.expander("📈 Look at any signal over the whole drive"):
+with st.expander("Plot any signal over the whole drive", icon=":material/show_chart:"):
     pick = st.multiselect("Signals (up to 3, same unit reads best)", list(SIGNALS_INFO),
                           default=["whl_spd_fl", "whl_spd_rl"], max_selections=3,
                           format_func=lambda s: f"{SIGNALS_INFO[s][0]} [{SIGNALS_INFO[s][1]}]",

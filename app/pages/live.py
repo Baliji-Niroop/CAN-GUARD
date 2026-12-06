@@ -23,17 +23,17 @@ from ui.data import analyse_frames  # noqa: E402
 from ui.interpret import signal_name  # noqa: E402
 
 page_header("Live CAN stream",
-            "Watch CAN-Guard work in real time. A drive is simulated, its CAN frames are sent over a virtual CAN bus "
-            "(python-can), and the detector analyses everything received so far, every second.")
+            "A drive is simulated and its CAN frames are sent over a virtual bus. The detector re-analyses everything "
+            "received so far, once per second.")
 profile = require_models()
 
 SCEN = {
     "none": ("Nothing (normal drive)", None),
-    "constant_offset": ("🛑 Attack A2 — constant offset", "attack"),
-    "fixed_value": ("🛑 Attack A1 — fixed value (naive injector)", "attack"),
-    "coordinated": ("🛑 Attack A3 — coordinated fake slow-down", "attack"),
-    "stuck_at": ("🔧 Fault — sensor stuck", "fault"),
-    "noise_increase": ("🔧 Fault — sensor becomes noisy", "fault"),
+    "constant_offset": ("Attack A2: constant offset", "attack"),
+    "fixed_value": ("Attack A1: fixed value", "attack"),
+    "coordinated": ("Attack A3: coordinated slow-down", "attack"),
+    "stuck_at": ("Fault: sensor stuck", "fault"),
+    "noise_increase": ("Fault: sensor becomes noisy", "fault"),
 }
 
 step(1, "Set up the drive")
@@ -81,7 +81,7 @@ def make_spec() -> dict:
 
 step(2, "Stream it")
 st.markdown(f"Real-time length at ×{speed:g}: about **{duration / speed:.0f} s**.")
-go = st.button("▶ Start stream", type="primary", help="Simulate the drive and send its frames over the virtual bus.")
+go = st.button("Start stream", icon=":material/play_arrow:", type="primary", help="Simulate the drive and send its frames over the virtual bus.")
 how_to_read("While streaming, the chart shows the decoded signals received so far and the coloured bands are events "
             "CAN-Guard has raised. Detection needs a little evidence, so a verdict can appear ~0.2–2 s after the "
             "injection starts. Afterwards the full explanation of every event is shown below.", "What am I looking at?")
@@ -128,7 +128,7 @@ if go:
                                                       r.verdicts, None), width="stretch", key=f"live{tick}")
                     events_box.markdown("\n\n".join(
                         f"{badge(v['verdict'])} at {v['t_on']:.1f} s — {signal_name(v['culprit'])}"
-                        for v in r.verdicts[-6:]) or "_No events yet._", unsafe_allow_html=True)
+                        for v in r.verdicts[-6:]) or "No events yet", unsafe_allow_html=True)
             if done:
                 break
     finally:
