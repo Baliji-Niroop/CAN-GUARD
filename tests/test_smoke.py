@@ -1,3 +1,5 @@
+"""Smoke test: the package imports and carries the simulated-data notice."""
+
 import canguard
 
 

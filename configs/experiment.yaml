@@ -4,7 +4,8 @@ seeds:                       # run seeds are drawn from disjoint ranges per spli
   train: 10000
   val: 20000
   test: 31000
-split_fraction: {train: 0.6, val: 0.2, test: 0.2}   # realised by a repeating T,V,T,S,T pattern per class
+# Splits are 60 / 20 / 20, dealt per scenario class with a repeating train,val,train,test,train pattern
+# (see scenarios/labeler.py plan_dataset), so every scenario type appears in every split.
 cycles: [city_stop_go, highway]
 false_alarm_budget_per_h: 1.0
 event_match_grace_s: 2.0

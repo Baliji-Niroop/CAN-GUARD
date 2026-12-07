@@ -1,5 +1,5 @@
-"""Event classifiers: decision tree (primary, explainable) and random forest (reference), sigmoid-calibrated on
-validation events."""
+"""Event classifiers: a decision tree (explainable) and a random forest (used for inference), both
+sigmoid-calibrated on validation events so the reported confidence is a probability."""
 
 from __future__ import annotations
 
