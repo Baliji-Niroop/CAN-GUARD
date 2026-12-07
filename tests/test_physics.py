@@ -25,7 +25,7 @@ from canguard.simulator.sim import simulate
 from canguard.utils.config import load_vehicle_config
 
 P = load_vehicle_config().vehicle
-CYC = ["city_stop_go", "arterial", "highway", "wltc_like"]
+CYC = ["city_stop_go", "highway"]
 
 
 @pytest.fixture(scope="module")
@@ -77,7 +77,7 @@ def _rank(nm, run, signal, offset):
 
 def test_pedal_spoof_returns_suspect_set_containing_target(noise):
     nm, _ = noise
-    run = simulate("arterial", 61001, duration_s=200)
+    run = simulate("highway", 61001, duration_s=200)
     sus = _rank(nm, run, "brake_press", 15.0)
     assert "brake_press" in sus.suspect_set
 
@@ -113,3 +113,21 @@ def test_detector_flags_spoof_and_not_clean_window(noise):
     _, S1 = cusum_stats(rr, nm, prm)
     ev = segment(physics_alarms(S1, prm), rr.t.to_numpy(), prm)
     assert any(e.t_on <= 131 and e.t_off >= 120 for e in ev)
+
+
+def test_cusum_cap_ends_event_soon_after_cause(noise):
+    """No windup: with S capped at 1.2 x threshold an alarm clears within 10 s after a spoof ends."""
+    nm, res = noise
+    prm = DetectorParams()
+    S = [cusum_stats(r, nm, prm)[1] for r in res]
+    prm.thresholds = calibrate_thresholds(S, len(res) * 200 / 3600, prm, 1.0, margin=1.5)
+    run = simulate("highway", 61003, duration_s=200)
+    m = run.meas.copy()
+    m.loc[(m.t >= 120) & (m.t < 130), "whl_spd_rl"] += 10.0
+    rr = compute_residuals(m, P)
+    cap = np.array([prm.thresholds[c] * prm.cusum_cap_ratio for c in CHECKS])
+    _, Sc = cusum_stats(rr, nm, prm, cap=cap)
+    assert np.all(Sc <= cap + 1e-9)
+    ev = segment(physics_alarms(Sc, prm), rr.t.to_numpy(), prm)
+    hit = [e for e in ev if e.t_on <= 131 and e.t_off >= 120]
+    assert hit and max(e.t_off for e in hit) < 130 + 10.0

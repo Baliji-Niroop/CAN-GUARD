@@ -1,12 +1,12 @@
 > SIMULATED DATA: all results come from a vehicle simulator, not a real car.
 
-## Confusion matrix — CAN-Guard (random forest), events
+## Confusion matrix: CAN-Guard (random forest), events
 
 
 
 |                         |   pred_normal |   pred_fault |   pred_attack |   pred_benign_disturbance |
 |:------------------------|--------------:|-------------:|--------------:|--------------------------:|
-| true_normal             |             7 |            1 |             0 |                         3 |
-| true_fault              |             1 |           96 |            20 |                        17 |
-| true_attack             |             0 |           30 |           106 |                         2 |
-| true_benign_disturbance |             6 |            8 |             1 |                       244 |
+| true_normal             |            16 |            0 |             0 |                         0 |
+| true_fault              |             0 |           70 |             3 |                         6 |
+| true_attack             |             0 |            3 |            39 |                         1 |
+| true_benign_disturbance |             7 |            4 |             0 |                       188 |

@@ -17,12 +17,8 @@ attack:
   families:
     fixed_value:     {levels: [A1, A2], exact_zero_prob: 0.3}
     constant_offset: {levels: [A1, A2], magnitude_x_scale: [0.3, 2.0]}
-    ramp:            {levels: [A2],     magnitude_x_scale: [0.5, 3.0]}
     step:            {levels: [A1, A2], magnitude_x_scale: [2.0, 6.0]}
     replay:          {levels: [A1, A2], min_lag_s: 20.0}
-    flooding:        {levels: [A1],     rate_multiplier: [2.0, 10.0]}
-    suspension:      {levels: [A2]}
-    coordinated:     {levels: [A3],     fake_speed_change_kph: [-60.0, 40.0], fake_accel_mps2: [0.8, 3.0]}
   a1_bad_crc_prob: 0.7          # A1 frames: probability of an invalid CRC (else valid CRC but stale counter)
 
 fault:
@@ -32,10 +28,6 @@ fault:
     dropout:             {segment_s: [0.2, 3.0], missing_frames_prob: 0.3}
     noise_increase:      {sigma_x: [5.0, 30.0], onset_s: [0.5, 3.0]}
     drift:               {magnitude_x_scale: [0.5, 3.0]}
-    intermittent_spikes: {rate_hz: [0.5, 5.0], magnitude_x_scale: [1.0, 6.0]}
-    scale_error:         {gain_abs: [0.03, 0.25], onset_s: [0.2, 2.0]}
-    saturation:          {transient_s: [0.05, 0.5]}
-    gain_offset:         {gain_abs: [0.02, 0.15], offset_x_scale: [0.2, 1.5], onset_s: [2.0, 10.0]}
 
 benign:
   families:

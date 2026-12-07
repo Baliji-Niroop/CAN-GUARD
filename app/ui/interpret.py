@@ -96,7 +96,7 @@ def truth_for(v: dict, labels: dict | None, grace: float = 2.0) -> dict | None:
     best, ov_best = None, -1.0
     for s in labels["scenarios"]:
         ov = min(v["t_off"], s["end"] + grace) - max(v["t_on"], s["start"])
-        if ov >= 0 and ov > ov_best:
+        if ov > 0 and ov > ov_best:
             best, ov_best = s, ov
     return best
 
@@ -111,7 +111,8 @@ def truth_check(v: dict, labels: dict | None) -> tuple[str, bool | None]:
                 + (", but it was correctly rated harmless)." if ok else ")."), ok)
     truth = TRUTH_LABEL[s["class"]]
     ok = truth == v["verdict"]
-    tg = ", ".join(signal_name(t) for t in s["targets"][:3]) or "—"
+    tg = ", ".join(signal_name(t) for t in s["targets"][:3])
+    on = f" — on {tg}" if tg else ""
     lvl = f" (attacker level {s['attacker_level']})" if s.get("attacker_level") else ""
-    return (f"Simulator injected **{s['family'].replace('_', ' ')}**{lvl} — a "
-            f"{VERDICTS[truth]['label'].lower()} — on {tg} from {s['start']:.1f} s to {s['end']:.1f} s.", ok)
+    return (f"Simulator injected **{s['family'].replace('_', ' ')}**{lvl} — class: "
+            f"{VERDICTS[truth]['label'].lower()}{on} — from {s['start']:.1f} s to {s['end']:.1f} s.", ok)

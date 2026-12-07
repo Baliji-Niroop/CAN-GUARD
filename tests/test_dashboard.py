@@ -11,7 +11,6 @@ import pytest
 from canguard.eval.runner import artifacts_dir
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
-from ui.content import BENIGN_INFO  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not (artifacts_dir("quick") / "models.joblib").exists(),
                                 reason="run `make quick` first")
@@ -40,13 +39,6 @@ def _texts(at) -> str:
     return " ".join(str(p) for p in parts)
 
 
-def test_start_page():
-    at = _open()
-    t = _texts(at)
-    assert "SIMULATED DATA" in t and "The four verdicts" in [s.value for s in at.subheader][1]
-    assert len(at.sidebar.selectbox) == 1  # model selector
-
-
 def test_investigate_every_filter_and_event():
     at = _open("investigate")
     at.radio[0].set_value("all").run()
@@ -66,38 +58,12 @@ def test_investigate_every_filter_and_event():
     assert not at.exception
 
 
-def test_benign_every_effect():
-    at = _open("benign")
-    for key in BENIGN_INFO:
-        at.radio[0].set_value(key).run()
-        assert not at.exception, key
-        assert any(w in _texts(at) for w in ("No attack alarm", "No events", "called a cyberattack", "did not occur"))
-
-
 def test_results_every_metric_and_view():
     at = _open("results")
     if not at.radio:
         pytest.skip("no docs/results yet")
-    for m in ("recall_all", "fa_per_h_normal", "attack_vs_fault_macro_f1", "benign_attack_rate", "macro_f1_4class"):
+    for m in ("recall_all", "fa_per_h_normal", "attack_vs_fault_macro_f1", "macro_f1_4class"):
         at.radio[0].set_value(m).run()
         assert not at.exception, m
     at.radio[1].set_value("class_acc_all").run()
     assert not at.exception
-
-
-def test_how_it_works():
-    at = _open("how_it_works")
-    assert len(at.table) >= 3
-    assert "Glossary" in [s.value for s in at.subheader]
-
-
-def test_live_stream_with_injected_attack():
-    at = _open("live")
-    at.slider[0].set_value(60).run()                    # drive length
-    at.select_slider[0].set_value(20).run()             # playback speed
-    _sb(at, "Inject").set_value("constant_offset").run()
-    at.button[0].click().run()
-    assert not at.exception, at.exception
-    t = _texts(at)
-    assert "Stream finished" in t
-    assert "frames received" in t

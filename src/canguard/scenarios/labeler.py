@@ -16,24 +16,15 @@ import pandas as pd
 
 from canguard.can_layer.frames import schedule_frames
 from canguard.can_layer.messages import load_can_config
-from canguard.scenarios.attacks import (
-    coordinated_op,
-    coordinated_trajectory,
-    flooding_op,
-    sample_attack_params,
-    suspension_op,
-    value_attack_op,
-)
+from canguard.scenarios.attacks import sample_attack_params, value_attack_op
 from canguard.scenarios.benign import BENIGN_FAMILIES, benign_windows, frame_loss_op, sample_benign
 from canguard.scenarios.faults import apply_fault, sample_fault_params
 from canguard.simulator.cycles import generate_cycle
 from canguard.simulator.sim import BenignSpec, simulate
 from canguard.utils.config import REPO_ROOT, config_hash, load_vehicle_config, load_yaml
 
-ATTACK_FAMILIES = ("fixed_value", "constant_offset", "ramp", "step", "replay", "flooding", "suspension", "coordinated")
-FAULT_FAMILIES = ("stuck_at", "dropout", "noise_increase", "drift", "intermittent_spikes", "scale_error",
-                  "saturation", "gain_offset")
-A3_TARGETS = ["whl_spd_fl", "whl_spd_fr", "whl_spd_rl", "whl_spd_rr", "eng_rpm", "accel_x", "yaw_rate"]
+ATTACK_FAMILIES = ("fixed_value", "constant_offset", "step", "replay")
+FAULT_FAMILIES = ("stuck_at", "dropout", "noise_increase", "drift")
 
 
 def data_dir(profile: str) -> Path:
@@ -57,15 +48,13 @@ def _sample_scenario(cls: str, fam: str, duration: float, scen_cfg: dict, rng, t
     level = None
     if cls == "attack":
         level = str(rng.choice(scen_cfg["attack"]["families"][fam]["levels"]))
-        if fam in ("flooding", "suspension", "replay"):
+        if fam == "replay":
             msg = load_can_config().messages[int(rng.integers(0, 5))]
             targets = [s.name for s in msg.signals]
-        elif fam == "coordinated":
-            targets = list(A3_TARGETS)
         else:
             targets = [str(rng.choice(gen["analog_targets"]))]
         prm = sample_attack_params(fam, level, targets, scen_cfg, rng, duration)
-        if fam in ("flooding", "suspension", "replay"):
+        if fam == "replay":
             prm["message"] = load_can_config().message_of_signal(targets[0]).name
     else:
         targets = [str(rng.choice(gen["analog_targets"]))]
@@ -165,15 +154,7 @@ def build_run(spec: dict, scen_cfg: dict | None = None, vcfg=None, store_truth: 
     for sc in spec["scenarios"]:
         if sc["class"] != "attack":
             continue
-        fam = sc["family"]
-        if fam == "flooding":
-            ops.append(flooding_op(sc))
-        elif fam == "suspension":
-            ops.append(suspension_op(sc))
-        elif fam == "coordinated":
-            ops.append(coordinated_op(sc, coordinated_trajectory(sc, meas, vcfg.vehicle, rng, dt), dt))
-        else:
-            ops.append(value_attack_op(sc, meas, dt))
+        ops.append(value_attack_op(sc, meas, dt))
     labels_sc = [dict(s) for s in spec["scenarios"]]
     if fam_b == "frame_loss":
         ops.append(frame_loss_op(bparams["bursts"]))

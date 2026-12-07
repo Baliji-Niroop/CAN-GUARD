@@ -17,6 +17,7 @@ from canguard.physics.residuals import NoiseModel
 class DetectorParams:
     ewma_lambda: float = 0.1
     cusum_k: float = 1.0
+    cusum_cap_ratio: float = 1.2  # S is capped at ratio x threshold at detection time (no windup, D-039)
     bias_tau_s: float = 120.0
     bias_freeze_z: float = 2.0
     warmup_s: float = 20.0
@@ -45,10 +46,12 @@ class Event:
         return self.t_off - self.t_on
 
 
-def cusum_stats(res: pd.DataFrame, noise: NoiseModel, prm: DetectorParams, dt: float = 0.01):
+def cusum_stats(res: pd.DataFrame, noise: NoiseModel, prm: DetectorParams, dt: float = 0.01,
+                cap: np.ndarray | None = None):
     """Return (z, S) arrays (n, n_checks): bias-tracked normalised residual and two-sided CUSUM statistic.
 
-    S is independent of the threshold, so thresholds can be calibrated after the fact.
+    With cap=None S is independent of the threshold, so thresholds can be calibrated after the fact.
+    With a per-check cap (n_checks,) S saturates there, so an alarm ends soon after the cause ends.
     """
     r = res[list(CHECKS)].to_numpy(dtype=float)
     cen, sig = noise.arrays(res)
@@ -65,6 +68,7 @@ def cusum_stats(res: pd.DataFrame, noise: NoiseModel, prm: DetectorParams, dt: f
     for j in range(m):
         b = 0.0  # residual bias (per-run sensor offsets): fast during warm-up, then slow and only while quiet
         e = sp = sm = 0.0
+        cj = float(cap[j]) if cap is not None else np.inf
         dj, sj, vj = dev[:, j].tolist(), sig[:, j].tolist(), valid[:, j].tolist()
         zj, Sj = z[:, j], S[:, j]
         for i in range(n):
@@ -78,8 +82,8 @@ def cusum_stats(res: pd.DataFrame, noise: NoiseModel, prm: DetectorParams, dt: f
             if -fz < x < fz:
                 b += alpha * (dj[i] - b)
             e += lam * (x - e)
-            sp = max(0.0, sp + e - k)
-            sm = max(0.0, sm - e - k)
+            sp = min(cj, max(0.0, sp + e - k))
+            sm = min(cj, max(0.0, sm - e - k))
             zj[i] = x
             Sj[i] = sp if sp > sm else sm
     z[~valid] = np.nan
@@ -88,7 +92,9 @@ def cusum_stats(res: pd.DataFrame, noise: NoiseModel, prm: DetectorParams, dt: f
 
 def timing_alarms(ts: pd.DataFrame, n_grid: int, prm: DetectorParams, cfg: CanConfig | None = None,
                   dt: float = 0.01) -> pd.DataFrame:
-    """Per-message boolean alarm on the 100 Hz grid."""
+    """Per-message boolean alarm on the 100 Hz grid.
+
+    Bin statistics are only known once the bin has closed, so a bin's alarm is painted on the NEXT bin (causal)."""
     cfg = cfg or load_can_config()
     rep = int(round(TIMING_BIN_S / dt))
     out = {}
@@ -98,9 +104,15 @@ def timing_alarms(ts: pd.DataFrame, n_grid: int, prm: DetectorParams, cfg: CanCo
         high2 = high & np.concatenate([[False], high[:-1]])  # sustained 200 ms
         a = (ts[f"{msg.name}_crc_err"].to_numpy() > 0) | (ts[f"{msg.name}_cnt_err"].to_numpy() > 0) | high2
         a |= ts[f"{msg.name}_gap"].to_numpy() > prm.timing_gap_periods
-        out[msg.name] = np.repeat(a, rep)[:n_grid]
+        out[msg.name] = np.concatenate([np.zeros(rep, dtype=bool), np.repeat(a, rep)])[:n_grid]
         if len(out[msg.name]) < n_grid:
             out[msg.name] = np.pad(out[msg.name], (0, n_grid - len(out[msg.name])))
+    if "UnknownID_cnt" in ts:
+        u = ts["UnknownID_cnt"].to_numpy() > 0
+        ua = np.concatenate([np.zeros(rep, dtype=bool), np.repeat(u, rep)])[:n_grid]
+        if len(ua) < n_grid:
+            ua = np.pad(ua, (0, n_grid - len(ua)))
+        out["UnknownID"] = ua
     return pd.DataFrame(out)
 
 
@@ -118,7 +130,7 @@ def segment(alarms: dict[str, np.ndarray], t: np.ndarray, prm: DetectorParams, d
     breaks = np.flatnonzero(np.diff(idx) > gap)
     starts = np.concatenate([[idx[0]], idx[breaks + 1]])
     ends = np.concatenate([idx[breaks], [idx[-1]]])
-    msgs = {m.name for m in load_can_config().messages}
+    msgs = {m.name for m in load_can_config().messages} | {"UnknownID"}
     events = []
     for s, e in zip(starts, ends, strict=True):
         if (e - s + 1) * dt < prm.min_event_s:

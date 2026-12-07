@@ -4,13 +4,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from canguard.classify.baselines import timing_only_class, window_features, windows_to_events
+from canguard.classify.baselines import timing_only_class
 from canguard.classify.explain import explain
 from canguard.classify.features import _replay_similarity
 from canguard.classify.model import EventClassifier, feature_columns
 from canguard.classify.rules import rules_class
 from canguard.detect.analyze import analyze
-from canguard.eval.matching import match_event, truth_of, window_truth
+from canguard.eval.matching import match_event, truth_of
 from canguard.eval.runner import artifacts_dir, calibrate, fit_models, load_specs, process_spec
 from canguard.scenarios.labeler import build_run, data_dir
 from canguard.utils.config import load_yaml
@@ -79,26 +79,13 @@ def test_explanation_template():
     assert "counters and timing normal" in txt and "0.87" in txt
 
 
-def test_matching_and_window_truth():
+def test_matching_and_truth():
     scen = [{"class": "attack", "start": 10.0, "end": 20.0, "family": "x", "targets": []}]
     assert match_event(19.0, 21.0, scen, 2.0) == 0
     assert match_event(21.5, 22.0, scen, 2.0) == 0  # within grace
     assert match_event(30.0, 31.0, scen, 2.0) == -1
+    assert match_event(22.0, 23.0, scen, 2.0) == -1  # touching the grace boundary is not an overlap
     assert truth_of(-1, scen) == "normal"
-    lab = window_truth(np.array([8.0, 10.0, 18.0]), np.array([10.0, 12.0, 20.0]), scen)
-    assert list(lab) == ["normal", "attack", "attack"]
-
-
-def test_window_features_and_merge():
-    br = build_run(_attack_spec())
-    from canguard.can_layer.receiver import decode_frames, resample
-
-    g = resample(decode_frames(br.frames), 120.0)
-    wf = window_features(g)
-    assert len(wf) == 60 and "whl_spd_rl_flat" in wf
-    ev = windows_to_events(np.array([0.0, 2.0, 4.0, 10.0]), np.array(["attack", "attack", "fault", "fault"]),
-                           np.array([0.9, 0.8, 0.7, 0.6]))
-    assert len(ev) == 2 and ev[0]["pred"] == "attack" and ev[0]["t_off"] == 6.0
 
 
 def test_no_leakage_splits_disjoint_and_models_trained_on_train_only():
@@ -108,13 +95,18 @@ def test_no_leakage_splits_disjoint_and_models_trained_on_train_only():
     # fit_models must only see train rows for fitting: poison val/test truth and check the tree is unchanged
     ev = pd.DataFrame({"split": ["train"] * 40 + ["val"] * 20 + ["test"] * 20,
                        "truth_family": [""] * 80,
-                       "f1": np.r_[np.zeros(20), np.ones(20), np.zeros(10), np.ones(10), np.zeros(10), np.ones(10)],
+                       "duration": np.r_[np.zeros(20), np.ones(20), np.zeros(10), np.ones(10), np.zeros(10), np.ones(10)],
                        "truth": ["fault"] * 20 + ["attack"] * 20 + ["fault"] * 10 + ["attack"] * 10
                        + ["attack"] * 10 + ["fault"] * 10})
-    m = fit_models(ev, None, load_yaml("experiment"))
-    assert feature_columns(ev) == ["f1"]
-    pred, _ = m["decision_tree"].predict(pd.DataFrame({"f1": [0.0, 1.0]}))
+    m = fit_models(ev, load_yaml("experiment"))
+    assert feature_columns(ev) == ["duration"]
+    pred, _ = m["decision_tree"].predict(pd.DataFrame({"duration": [0.0, 1.0], "seed": [1, 2]}))
     assert list(pred) == ["fault", "attack"]  # test rows (inverted labels) did not influence training
+
+
+def test_feature_columns_ignore_unapproved_numeric_metadata():
+    df = pd.DataFrame({"duration": [1.0], "seed": [7], "run_idx": [3]})
+    assert feature_columns(df) == ["duration"]
 
 
 def test_artifacts_written_by_quick_train():
@@ -124,4 +116,33 @@ def test_artifacts_written_by_quick_train():
     import joblib
 
     models = joblib.load(d / "models.joblib")
-    assert {"decision_tree", "random_forest", "ml_only"} <= set(models)
+    assert set(models) == {"decision_tree", "random_forest"}
+
+
+def test_timing_alarms_are_causal():
+    import pandas as pd
+
+    from canguard.can_layer.messages import load_can_config
+    from canguard.detect.detector import DetectorParams, timing_alarms
+
+    cfg = load_can_config()
+    nb = 20
+    ts = {}
+    for m in cfg.messages:
+        ts[f"{m.name}_rate"] = np.ones(nb)
+        ts[f"{m.name}_crc_err"] = np.zeros(nb)
+        ts[f"{m.name}_cnt_err"] = np.zeros(nb)
+        ts[f"{m.name}_gap"] = np.zeros(nb)
+    name = cfg.messages[0].name
+    ts[f"{name}_crc_err"][5] = 1  # bin 5 covers 0.5-0.6 s
+    a = timing_alarms(pd.DataFrame(ts), nb * 10, DetectorParams(), cfg)[name].to_numpy()
+    assert a.any() and np.flatnonzero(a)[0] >= 60  # alarm cannot precede the end of the bin
+
+
+def test_feature_set_is_pinned():
+    from canguard.classify.model import FEATURE_COLUMNS
+
+    d = artifacts_dir("quick")
+    if not (d / "events.parquet").exists():
+        pytest.skip("quick train not run")
+    assert tuple(feature_columns(pd.read_parquet(d / "events.parquet"))) == FEATURE_COLUMNS

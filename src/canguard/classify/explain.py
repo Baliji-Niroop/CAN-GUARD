@@ -15,20 +15,16 @@ CLASS_TEXT = {"attack": "cyberattack", "fault": "sensor fault", "benign_disturba
 def family_guess(f: dict, cls: str) -> str:
     if f.get("crc_errors", 0) > 0 or f.get("counter_errors", 0) > 0:
         return "injected frames"
-    if f.get("rate_ratio_max", 1) > 1.5:
-        return "flooding"
     if f.get("gap_max", 1) > 5:
-        return "missing frames" if cls != "attack" else "message suspension"
+        return "missing frames"
     if f.get("replay_similarity", 0) > 0.9:
         return "replay"
     if f.get("suspect_flatness", 0) > 0.9:
         return "stuck-at" if cls == "fault" else "fixed value"
-    if f.get("at_limit_frac", 0) > 0.5 and f.get("exact_zero_frac", 0) < 0.5:  # resting 0 is not saturation
-        return "saturation"
     if f.get("diff_var_ratio", 0) > 0.7 or f.get("resid_noise_ratio", 0) > 4:
         return "noise / spikes"
     if f.get("onset_sharpness", 0) < 0.3 and f.get("duration", 0) > 5:
-        return "slow drift" if cls == "fault" else "ramp"
+        return "slow drift"
     return "offset / step"
 
 

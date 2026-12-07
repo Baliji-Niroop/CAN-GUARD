@@ -14,73 +14,80 @@ from ui.interpret import confidence_text, culprit_text, evidence, signal_name, t
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap');
-:root {--bg:#111214; --s1:#17191c; --s2:#1e2024; --line:rgba(230,230,227,.09); --t1:#e6e6e3; --t2:#a3a6ab;
-       --t3:#74777d; --acc:#7cc4ff; --mono:'IBM Plex Mono',ui-monospace,monospace;}
-html, body, .stApp, p, li, label, button, input, textarea, h1, h2, h3, h4, td, th, summary, a,
-[data-baseweb="select"] div {font-family:'IBM Plex Sans',system-ui,sans-serif;}
+@import url('https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&display=swap');
+:root {--bg:#F9F9F9; --card:#FFFFFF; --low:#F3F3F3; --line:#D4D4D8; --t1:#1A1C1C; --t2:#454747; --t3:#767777;
+       --pri:#760009; --teal:#006A63; --steel:#003A5C;
+       --disp:'Wix Madefor Display',sans-serif; --mono:'Spline Sans Mono',ui-monospace,monospace;}
+html, body, .stApp, p, li, label, button, input, textarea, td, th, summary, a,
+[data-baseweb="select"] div {font-family:'Instrument Sans',system-ui,sans-serif;}
 [data-testid="stIconMaterial"], .material-symbols-rounded {font-family:'Material Symbols Rounded' !important;}
-.block-container {padding:48px 48px 96px; max-width:1280px;}
+.block-container {padding:24px 24px 96px; max-width:1200px;}
 header[data-testid="stHeader"] {background:transparent;}
-h1, h2, h3, h4 {font-weight:500 !important; letter-spacing:0 !important; color:var(--t1);}
-h1 {font-size:2rem !important; line-height:1.2 !important; padding:0 0 4px !important;}
-h2, h3 {font-size:1.25rem !important; margin-top:40px !important; padding:0 !important;}
-p, li {color:var(--t1); line-height:1.6;}
-[data-testid="stSidebar"] {background:var(--s1); border-right:1px solid var(--line);}
-[data-testid="stSidebarNav"] a {border-radius:8px; padding:4px 12px; color:var(--t2);}
-[data-testid="stSidebarNav"] a[aria-current="page"] {background:var(--s2); color:var(--t1);
+h1, h2, h3, h4 {font-family:var(--disp) !important; color:var(--t1); padding:0 !important;}
+h1 {font-size:2.25rem !important; font-weight:700 !important; line-height:1.17 !important; letter-spacing:-.5px !important;}
+h2, h3 {font-size:1.375rem !important; font-weight:600 !important; letter-spacing:-.2px !important; margin-top:40px !important;}
+h4 {font-size:1.125rem !important; font-weight:600 !important;}
+p, li {color:var(--t1); line-height:1.5;}
+[data-testid="stSidebar"] {background:var(--low); border-right:1px solid var(--line);}
+[data-testid="stSidebarNav"]::before {content:"CAN-Guard"; display:block; font-family:var(--disp); font-weight:600;
+    font-size:1.125rem; padding:8px 16px 16px;}
+[data-testid="stSidebarNav"] a {border-radius:4px; padding:4px 12px; color:var(--t2); transition:background-color .12s;}
+[data-testid="stSidebarNav"] a:hover {background:#E8E8E8;}
+[data-testid="stSidebarNav"] a[aria-current="page"] {background:var(--card); color:var(--pri); font-weight:600;
     box-shadow:inset 0 0 0 1px var(--line);}
-[data-testid="stSidebarNav"] span[data-testid="stSidebarNavSeparator"] {display:none;}
-.cg-banner {display:flex; gap:8px; align-items:center; color:var(--t3); font-size:.8125rem; font-family:var(--mono);
-            padding:0 0 24px; border-bottom:1px solid var(--line); margin-bottom:32px;}
-.cg-banner:before {content:""; width:6px; height:6px; border-radius:50%; background:#e0a458; flex:none;}
-.cg-lead {color:var(--t2); font-size:1.0625rem; max-width:720px; margin:4px 0 0;}
-.cg-badge {display:inline-flex; align-items:center; gap:8px; padding:2px 10px; border-radius:8px;
-           font-weight:500; font-size:.875rem; white-space:nowrap; background:var(--tint); color:var(--t1);}
-.cg-badge:before {content:""; width:8px; height:8px; border-radius:50%; background:var(--c);}
-.cg-card {border:1px solid var(--line); border-radius:12px; padding:20px; background:var(--s1); height:100%;}
-.cg-card h4 {margin:0 0 8px; font-size:1rem; font-weight:500;}
-.cg-card .dot {display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px;}
-.cg-muted {color:var(--t2); font-size:.9375rem; line-height:1.6;}
-.cg-step {font-family:var(--mono); font-size:.8125rem; color:var(--t3); margin-top:40px;}
-.cg-step + div h3, .cg-step + div h2 {margin-top:4px !important;}
-.cg-kpi {font-family:var(--mono); font-size:2.25rem; font-weight:400; color:var(--t1); line-height:1.1;
-         font-variant-numeric:tabular-nums; margin-bottom:8px;}
-.cg-kpis {display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--line); border-radius:12px;
-          background:var(--s1); overflow:hidden;}
-.cg-kpis > div {padding:24px; border-left:1px solid var(--line);}
-.cg-kpis > div:first-child {border-left:0;}
-.cg-kpis .lead {color:var(--acc);}
-.cg-rows {border-top:1px solid var(--line);}
-.cg-rows > div {display:grid; grid-template-columns:240px 1fr; gap:24px; padding:12px 0;
-                border-bottom:1px solid var(--line);}
-.cg-code {font-family:var(--mono); font-size:.8125rem; color:var(--t3);}
-div[data-testid="stExpander"] {border:1px solid var(--line); border-radius:12px; background:transparent;}
-div[data-testid="stExpander"] details summary p {font-size:.9375rem; color:var(--t2);}
-.stButton > button, .stDownloadButton > button {border-radius:8px; border:1px solid var(--line); background:var(--s2);
-    color:var(--t1); transition:background-color .15s, border-color .15s;}
-.stButton > button:hover {border-color:rgba(230,230,227,.25); background:#25282c;}
-.stButton > button[kind="primary"] {background:#ecebe8; color:#111214; border-color:#ecebe8;}
-.stButton > button[kind="primary"]:hover {background:#fff;}
-:focus-visible {outline:2px solid var(--acc) !important; outline-offset:2px;}
-[data-testid="stAlert"] {border-radius:12px; background:var(--s1); border:1px solid var(--line);}
-@media (max-width:900px) {.block-container {padding:32px 16px 64px;} .cg-kpis {grid-template-columns:1fr 1fr;}
-    .cg-rows > div {grid-template-columns:1fr; gap:4px;}}
+.cg-banner {display:flex; justify-content:space-between; gap:16px; align-items:center; background:#FFFBEB;
+            color:#78350F; border:1px solid #FCD34D; border-radius:8px; font-size:.75rem; font-weight:600;
+            padding:8px 16px; margin-bottom:32px;}
+.cg-banner .m {font-family:var(--mono); font-weight:400; white-space:nowrap;}
+.cg-eyebrow {font-family:var(--mono); font-size:.75rem; color:var(--t3); margin-bottom:8px;}
+.cg-lead {color:var(--t2); font-size:1rem; line-height:1.5; max-width:760px; margin:8px 0 0;}
+.cg-badge {display:inline-flex; align-items:center; gap:4px; padding:2px 10px 2px 6px; border-radius:9999px;
+           font-weight:600; font-size:.75rem; white-space:nowrap; background:var(--tint); color:var(--c);
+           border:1px solid var(--c);}
+.cg-badge .material-symbols-rounded {font-size:16px; font-variation-settings:'FILL' 1;}
+.cg-card {border:1px solid var(--line); border-radius:8px; padding:20px; background:var(--card); height:100%;}
+.cg-card h4 {margin:0 0 8px !important; font-size:1rem !important;}
+.cg-card .material-symbols-rounded {font-size:18px; vertical-align:-4px; margin-right:6px;}
+.cg-muted {color:var(--t2); font-size:.875rem; line-height:1.45;}
+.cg-step {font-family:var(--mono); font-size:.75rem; color:var(--t3); margin-top:40px;}
+.cg-kpi {font-family:var(--mono); font-size:1.75rem; font-weight:600; color:var(--t1); line-height:1.2;
+         font-variant-numeric:tabular-nums; margin:4px 0 8px;}
+.cg-kpis {display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+.cg-kpis > div {padding:16px 20px; border:1px solid var(--line); border-radius:8px; background:var(--card);}
+.cg-kpis .l {font-size:.75rem; font-weight:600; color:var(--t2);}
+.cg-code {font-family:var(--mono); font-size:.75rem; color:var(--t3);}
+div[data-testid="stExpander"] {border:1px solid var(--line); border-radius:8px; background:var(--card);}
+div[data-testid="stExpander"] details summary p {font-size:.875rem; font-weight:500; color:var(--t2);}
+.stButton > button, .stDownloadButton > button, [data-testid="stPageLink"] a {border-radius:8px;
+    border:1px solid var(--line); background:var(--card); color:var(--t1); font-weight:600;
+    transition:background-color .12s, border-color .12s;}
+.stButton > button:hover {border-color:var(--pri); color:var(--pri); background:var(--card);}
+.stButton > button[kind="primary"] {background:var(--pri); color:#fff; border-color:var(--pri);}
+.stButton > button[kind="primary"]:hover {background:#991B1B; color:#fff;}
+.stButton > button[kind="primary"] p, .stButton > button[kind="primary"] span {color:#fff !important;}
+:focus-visible {outline:2px solid var(--steel) !important; outline-offset:2px;}
+[data-testid="stAlert"] {border-radius:8px; border:1px solid var(--line);}
+@media (max-width:900px) {.block-container {padding:16px;} .cg-kpis {grid-template-columns:1fr 1fr;}}
+@media (prefers-reduced-motion:reduce) {* {transition:none !important;}}
 </style>
 """
 
 
-def page_header(title: str, purpose: str) -> None:
+def page_header(title: str, purpose: str, eyebrow: str = "") -> None:
     st.markdown(CSS, unsafe_allow_html=True)
-    st.markdown(f'<div class="cg-banner">{html.escape(SIMULATED_DATA_NOTICE)} Defensive research demo, '
-                "not validated on any real vehicle</div>", unsafe_allow_html=True)
+    st.markdown(f'<div class="cg-banner"><span>{html.escape(SIMULATED_DATA_NOTICE)} Defensive research demo, not '
+                'validated on any real vehicle.</span><span class="m">src/canguard/ &middot; 100 Hz</span></div>',
+                unsafe_allow_html=True)
+    if eyebrow:
+        st.markdown(f'<div class="cg-eyebrow">{html.escape(eyebrow)}</div>', unsafe_allow_html=True)
     st.title(title)
-    st.markdown(f'<p class="cg-lead">{purpose}</p>', unsafe_allow_html=True)
+    st.markdown(f'<p class="cg-lead">{html.escape(purpose)}</p>', unsafe_allow_html=True)
 
 
 def badge(verdict: str, extra: str = "") -> str:
     m = VERDICTS[verdict]
     return (f'<span class="cg-badge" style="--c:{m["color"]};--tint:{m["tint"]}">'
+            f'<span class="material-symbols-rounded" aria-hidden="true">{m["icon"]}</span>'
             f'{m["label"]}{(" · " + html.escape(extra)) if extra else ""}</span>')
 
 
@@ -102,14 +109,12 @@ def sidebar() -> str | None:
         if not profiles:
             st.error("No trained models found.")
             return None
-        names = {"full": "Full model, 1800 drives", "quick": "Quick model, 61 drives"}
+        names = {"full": "Full model", "quick": "Quick model (small, for demos)"}
         cur = current_profile()
         choice = st.selectbox("Model", profiles, label_visibility="collapsed", index=profiles.index(cur), format_func=lambda p: names[p],
                               key="profile",
-                              help="Which trained detector/classifier to use. 'Full' was trained on 1800 simulated "
-                                   "drives and is the one the reported results come from. 'Quick' is a tiny model "
+                              help="Which trained detector/classifier to use. 'Full' is the one the reported results come from. 'Quick' is a tiny model "
                                    "built by `make quick` for fast demos; its verdicts are much less reliable.")
-        st.caption("New here? Start with the overview page.")
     return choice
 
 

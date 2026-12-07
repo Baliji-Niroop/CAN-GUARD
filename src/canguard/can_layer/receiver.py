@@ -55,12 +55,31 @@ def resample(decoded: dict[str, pd.DataFrame], duration_s: float, dt: float = 0.
     return res
 
 
+def unknown_id_counts(ft: pd.DataFrame, duration_s: float, cfg: CanConfig | None = None,
+                      bin_s: float = TIMING_BIN_S) -> np.ndarray:
+    """Count frames per bin_s bin whose arbitration ID is not defined in CanConfig."""
+    cfg = cfg or load_can_config()
+    nb = max(1, int(np.ceil(duration_s / bin_s)))
+    if not len(ft):
+        return np.zeros(nb, dtype=float)
+    known = {m.id for m in cfg.messages}
+    unk = ft[~ft["can_id"].isin(known)]
+    if not len(unk):
+        return np.zeros(nb, dtype=float)
+    tr = unk["t_recv"].to_numpy(dtype=float)
+    b = np.clip((tr / bin_s).astype(int), 0, nb - 1)
+    return np.bincount(b, minlength=nb).astype(float)
+
+
 def timing_stats(decoded: dict[str, pd.DataFrame], duration_s: float, cfg: CanConfig | None = None,
-                 bin_s: float = TIMING_BIN_S) -> pd.DataFrame:
+                 bin_s: float = TIMING_BIN_S, unknown_counts: np.ndarray | None = None) -> pd.DataFrame:
     """Per-message statistics on bin_s bins: rate ratio, counter errors, CRC errors, near-duplicates, max gap."""
     cfg = cfg or load_can_config()
-    nb = int(np.ceil(duration_s / bin_s))
+    nb = max(1, int(np.ceil(duration_s / bin_s)))
     out = pd.DataFrame({"t": np.arange(nb) * bin_s})
+    out["UnknownID_cnt"] = (
+        np.asarray(unknown_counts, dtype=float)[:nb] if unknown_counts is not None else np.zeros(nb, dtype=float)
+    )
     for msg in cfg.messages:
         df = decoded[msg.name]
         tr = df["t_recv"].to_numpy()

@@ -8,7 +8,7 @@ from canguard.can_layer.bus import cantools_decode, roundtrip_virtual_bus
 from canguard.can_layer.codec import crc8_scalar, decode, encode
 from canguard.can_layer.frames import DATA_COLS, schedule_frames
 from canguard.can_layer.messages import build_database, load_can_config, write_dbc
-from canguard.can_layer.receiver import decode_frames, resample, timing_stats
+from canguard.can_layer.receiver import decode_frames, resample, timing_stats, unknown_id_counts
 from canguard.simulator.sim import SIGNALS, simulate
 
 CFG = load_can_config()
@@ -17,7 +17,7 @@ DB = build_database(CFG)
 
 @pytest.fixture(scope="module")
 def run():
-    return simulate("arterial", 5, duration_s=60)
+    return simulate("city_stop_go", 5, duration_s=60)
 
 
 def _random_values(msg, rng, n):
@@ -124,6 +124,19 @@ def test_counters_continuous_and_crc_valid_on_clean_traffic(run):
         assert ts[f"{msg.name}_crc_err"].sum() == 0
         assert ts[f"{msg.name}_cnt_err"].sum() == 0
         assert ts[f"{msg.name}_rate"].iloc[1:-1].between(0.4, 1.6).all()
+
+
+def test_unknown_can_ids_are_counted_in_timing_bins(run):
+    ft = schedule_frames(run.meas[run.meas.t < 0.4].reset_index(drop=True), np.random.default_rng(8))
+    unknown = pd.DataFrame({"can_id": [0x7FF], "t_recv": [0.25]})
+    ft = pd.concat([ft, unknown], ignore_index=True)
+    counts = unknown_id_counts(ft, 0.4, CFG)
+    np.testing.assert_array_equal(counts, [0, 0, 1, 0])
+    from canguard.detect.detector import DetectorParams, timing_alarms
+
+    timing = timing_stats(decode_frames(ft), 0.4, CFG, unknown_counts=counts)
+    alarm = timing_alarms(timing, 40, DetectorParams(), CFG)["UnknownID"].to_numpy()
+    assert alarm.any() and np.flatnonzero(alarm)[0] >= 30
 
 
 def test_batch_and_virtual_bus_paths_equivalent(run):

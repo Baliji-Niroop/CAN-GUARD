@@ -44,7 +44,6 @@ def apply_fault(meas: pd.DataFrame, scen: dict, scen_cfg: dict, rng: np.random.G
         return []
     x = meas[sig].to_numpy(dtype=float).copy()
     n = idx.size
-    scale = scen_cfg["signals"][sig]["scale"]
     lo, hi = scen_cfg["signals"][sig]["min"], scen_cfg["signals"][sig]["max"]
     seg = x[idx]
     ops: list[FrameOp] = []
@@ -67,25 +66,6 @@ def apply_fault(meas: pd.DataFrame, scen: dict, scen_cfg: dict, rng: np.random.G
         shape = (np.exp(3 * tau) - 1) / (np.e**3 - 1)
         walk = np.cumsum(rng.normal(0, 1, n)) / np.sqrt(n) * 0.1
         new = seg + prm["magnitude"] * (shape + walk * shape)
-    elif fam == "intermittent_spikes":
-        new = seg.copy()
-        n_sp = rng.poisson(prm["rate_hz"] * n * dt)
-        for _ in range(max(1, n_sp)):
-            j = rng.integers(0, n)
-            L = int(rng.integers(1, 4))
-            if rng.random() < 0.3:
-                new[j : j + L] = 0.0
-            else:
-                new[j : j + L] += rng.choice([-1, 1]) * rng.uniform(*prm["magnitude_x_scale"]) * scale
-    elif fam == "scale_error":
-        new = seg * (1 + prm["gain"] * _ramp(n, int(prm["onset_s"] / dt)))
-    elif fam == "saturation":
-        level = hi if prm["to_max"] else lo
-        r = _ramp(n, int(prm["transient_s"] / dt))
-        new = seg * (1 - r) + level * r
-    elif fam == "gain_offset":
-        r = _ramp(n, int(prm["onset_s"] / dt))
-        new = seg * (1 + prm["gain"] * r) + prm["offset"] * r
     else:
         raise ValueError(fam)
     x[idx] = np.clip(new, lo, hi)
@@ -123,14 +103,4 @@ def sample_fault_params(fam: str, sig: str, scen_cfg: dict, rng: np.random.Gener
         return {"sigma_x": float(rng.uniform(*f["sigma_x"])), "onset_s": float(rng.uniform(*f["onset_s"]))}
     if fam == "drift":
         return {"magnitude": sgn * float(rng.uniform(*f["magnitude_x_scale"])) * scale}
-    if fam == "intermittent_spikes":
-        return {"rate_hz": float(rng.uniform(*f["rate_hz"])), "magnitude_x_scale": f["magnitude_x_scale"]}
-    if fam == "scale_error":
-        return {"gain": sgn * float(rng.uniform(*f["gain_abs"])), "onset_s": float(rng.uniform(*f["onset_s"]))}
-    if fam == "saturation":
-        return {"to_max": bool(rng.random() < 0.5), "transient_s": float(rng.uniform(*f["transient_s"]))}
-    if fam == "gain_offset":
-        return {"gain": sgn * float(rng.uniform(*f["gain_abs"])),
-                "offset": float(rng.choice([-1, 1])) * float(rng.uniform(*f["offset_x_scale"])) * scale,
-                "onset_s": float(rng.uniform(*f["onset_s"]))}
     raise ValueError(fam)

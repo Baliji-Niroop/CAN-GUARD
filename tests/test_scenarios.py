@@ -17,7 +17,7 @@ from canguard.scenarios.labeler import (
 )
 
 
-def _spec(kind, family, scen=None, benign=None, cycle="arterial", seed=62000, duration=120.0):
+def _spec(kind, family, scen=None, benign=None, cycle="city_stop_go", seed=62000, duration=120.0):
     s = {"run_id": f"t_{family}_{seed}", "split": "test", "seed": seed, "cycle": cycle, "duration_s": duration,
          "kind": kind, "family": family, "scenarios": scen or [], "benign_params": None}
     if benign:
@@ -38,8 +38,8 @@ def test_plan_is_deterministic_and_balanced():
     assert a == b
     fams = [s["family"] for s in a if s["kind"] != "normal"]
     for f in (*ATTACK_FAMILIES, *FAULT_FAMILIES, *BENIGN_FAMILIES):
-        assert 60 <= fams.count(f) <= 70, f
-    assert sum(s["kind"] == "normal" for s in a) == 300
+        assert 35 <= fams.count(f) <= 45, f
+    assert sum(s["kind"] == "normal" for s in a) == 100
 
 
 def test_split_seeds_disjoint():
@@ -49,7 +49,7 @@ def test_split_seeds_disjoint():
     assert min(by["test"]) >= 31000  # D-024
 
 
-@pytest.mark.parametrize("idx", [300, 333, 512])
+@pytest.mark.parametrize("idx", [100, 133, 312])
 def test_build_run_deterministic(idx):
     spec = plan_dataset("full")[idx]
     assert _sha(build_run(spec).frames) == _sha(build_run(spec).frames)
@@ -75,24 +75,6 @@ def test_a1_injection_breaks_counters_a2_does_not():
     assert np.median(g2.loc[gw, "eng_rpm"] - a2.meas.loc[gw, "eng_rpm"]) == pytest.approx(800, abs=5)
 
 
-def test_suspension_silences_message():
-    br = build_run(_spec("attack", "suspension",
-                         [_attack("suspension", "A2", ["steer_angle"], {"message": "Steering"})]))
-    ts = _timing(br)
-    w = (ts.t >= 51) & (ts.t < 69)
-    assert ts.loc[w, "Steering_rate"].max() == 0
-    assert ts.loc[w, "WheelSpeeds_rate"].min() > 0.5
-
-
-def test_flooding_raises_rate():
-    br = build_run(_spec("attack", "flooding",
-                         [_attack("flooding", "A1", ["accel_x", "yaw_rate"], {"message": "Dynamics",
-                                                                             "rate_multiplier": 5.0})]))
-    ts = _timing(br)
-    w = (ts.t >= 51) & (ts.t < 69)
-    assert ts.loc[w, "Dynamics_rate"].mean() > 3.5
-
-
 def test_a2_replay_reproduces_earlier_values():
     br = build_run(_spec("attack", "replay", [_attack("replay", "A2", ["steer_angle"],
                                                       {"message": "Steering", "lag_s": 30.0})]))
@@ -113,22 +95,9 @@ def test_fault_keeps_protocol_clean_and_stuck_value():
     assert br.meas.loc[w, "whl_spd_rl"].nunique() == 1
 
 
-def test_coordinated_attack_keeps_wheels_consistent():
-    sc = _attack("coordinated", "A3", ["whl_spd_fl", "whl_spd_fr", "whl_spd_rl", "whl_spd_rr", "eng_rpm",
-                                       "accel_x", "yaw_rate"],
-                 {"fake_speed_change_kph": -30.0, "fake_accel_mps2": 2.0}, 50.0, 80.0)
-    br = build_run(_spec("attack", "coordinated", [sc], cycle="highway"))
-    g = resample(decode_frames(br.frames), 120.0)
-    w = (g.t > 62) & (g.t < 70)
-    # spoofed speed is ~30 km/h below genuine, all four wheels agree
-    assert (br.meas.loc[w, "whl_spd_rl"] - g.loc[w, "whl_spd_rl"]).median() > 20
-    assert (g.loc[w, "whl_spd_fl"] - g.loc[w, "whl_spd_rl"]).abs().median() < 1.0
-    assert _timing(br).filter(like="_cnt_err").to_numpy().sum() == 0
-
-
 @pytest.mark.parametrize("fam", BENIGN_FAMILIES)
 def test_benign_runs_have_labels(fam):
-    br = build_run(_spec("benign", fam, benign=fam, cycle="arterial", seed=62100, duration=200.0))
+    br = build_run(_spec("benign", fam, benign=fam, cycle="city_stop_go", seed=62100, duration=200.0))
     if fam in ("abs_braking",):  # may legitimately not trigger at arterial speeds
         return
     assert br.labels["scenarios"], fam

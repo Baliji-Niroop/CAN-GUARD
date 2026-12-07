@@ -13,13 +13,31 @@ from sklearn.frozen import FrozenEstimator
 from sklearn.tree import DecisionTreeClassifier
 
 CLASSES = ("normal", "fault", "attack", "benign_disturbance")
-NON_FEATURES = {"run_id", "split", "event_idx", "t_on", "t_off", "checks", "messages", "suspects", "suspect_set",
-                "top_suspect", "truth", "truth_family", "truth_targets", "truth_level", "scenario_idx", "kind",
-                "cycle", "run_family"}
+
+
+# Pinned feature set (tests/test_classify.py checks real event tables against it): a new numeric column in
+# events.parquet must not silently become a model input.
+FEATURE_COLUMNS = (
+    "duration", "peak_z", "mean_abs_z", "onset_sharpness", "resid_noise_ratio", "spike_rate", "return_to_normal",
+    "n_checks", "n_messages_timing",
+    "chk_wheel_front_lr", "absmed_wheel_front_lr", "chk_wheel_rear_lr", "absmed_wheel_rear_lr",
+    "chk_wheel_axle", "absmed_wheel_axle", "chk_engine_wheel", "absmed_engine_wheel",
+    "chk_speed_accel", "absmed_speed_accel", "chk_steer_yaw", "absmed_steer_yaw",
+    "chk_pedal_accel", "absmed_pedal_accel",
+    "speed_mean", "accel_abs_mean", "steer_abs_mean", "brake_max", "throttle_mean",
+    "counter_errors", "crc_errors", "dup_frames", "rate_ratio_max", "gap_max",
+    "tmsg_WheelSpeeds", "tmsg_EngineData", "tmsg_Pedals", "tmsg_Steering", "tmsg_Dynamics",
+    "culprit_score_top", "culprit_margin", "n_suspects", "suspect_group",
+    "suspect_flatness", "flatness_delta", "diff_var_ratio", "exact_zero_frac", "at_limit_frac",
+    "replay_similarity", "jitter_ratio",
+)
 
 
 def feature_columns(df: pd.DataFrame) -> list[str]:
-    return [c for c in df.columns if c not in NON_FEATURES and pd.api.types.is_numeric_dtype(df[c])]
+    columns = [c for c in FEATURE_COLUMNS if c in df.columns]
+    if not columns:
+        raise ValueError("Event table has no supported feature columns")
+    return columns
 
 
 @dataclass

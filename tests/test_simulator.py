@@ -73,7 +73,7 @@ def test_simulation_deterministic():
         np.testing.assert_array_equal(a.meas[s].to_numpy(), b.meas[s].to_numpy())
 
 
-@pytest.mark.parametrize("kind", ["city_stop_go", "arterial", "highway", "wltc_like"])
+@pytest.mark.parametrize("kind", ["city_stop_go", "highway"])
 def test_normal_runs_physically_consistent(kind):
     run = simulate(kind, 11, CFG, 200)
     tr, m = run.truth, run.meas
@@ -132,7 +132,7 @@ def test_abs_event_dips_wheels():
 
 
 def test_low_mu_spins_driven_wheels():
-    run = simulate("arterial", 23, CFG, 120, BenignSpec(low_mu_events=[(40.0, 4.0)]))
+    run = simulate("city_stop_go", 23, CFG, 120, BenignSpec(low_mu_events=[(40.0, 4.0)]))
     w = (run.truth.t > 41) & (run.truth.t < 44)
     front = (run.truth.whl_spd_fl + run.truth.whl_spd_fr)[w] / 2
     rear = (run.truth.whl_spd_rl + run.truth.whl_spd_rr)[w] / 2

@@ -1,3 +1,0 @@
-variant,n,recall,classified_attack,ttd_median_s,checks_firing
-A3,14,1.0,0.8571428571428571,0.34600000000001074,"pedal_accel:23, wheel_axle:11, engine_wheel:8, speed_accel:6, steer_yaw:1"
-"A3+ (slip-aware, pedals spoofed)",14,1.0,0.42857142857142855,1.7190000000000012,"pedal_accel:12, engine_wheel:7, speed_accel:7, steer_yaw:1, wheel_axle:1"

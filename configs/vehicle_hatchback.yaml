@@ -42,7 +42,7 @@ driver:
   throttle_rate_pct_s: 200.0
   brake_rate_bar_s: 300.0
   steer_rate_deg_s: 400.0
-  upshift_rpm: {city_stop_go: 2300, arterial: 2500, highway: 2700, wltc_like: 2500}
+  upshift_rpm: {city_stop_go: 2300, highway: 2700}
   downshift_rpm: 1300.0
   min_shift_interval_s: 1.5
   shift_duration_s: [0.4, 0.9]

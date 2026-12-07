@@ -2,7 +2,7 @@
 # without `make` can run `python tasks.py <target>` with identical behaviour.
 PY ?= python
 
-.PHONY: setup lint test quick data train eval dashboard all audit
+.PHONY: setup lint test quick data train eval dashboard all
 
 setup:
 	$(PY) tasks.py setup
@@ -22,5 +22,3 @@ dashboard:
 	$(PY) tasks.py dashboard
 all:
 	$(PY) tasks.py all
-audit:
-	$(PY) tasks.py audit

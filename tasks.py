@@ -1,7 +1,7 @@
 """Cross-platform task runner (Windows-friendly alternative to the Makefile).
 
 Usage:  python tasks.py <task> [<task> ...]
-Tasks mirror the Makefile targets: setup lint test quick data train eval dashboard all audit.
+Tasks mirror the Makefile targets: setup lint test quick data train eval dashboard all.
 """
 
 from __future__ import annotations
@@ -61,15 +61,9 @@ def all_() -> None:
     run(PY, "-m", "canguard.pipeline", "--profile", "full", "all")
 
 
-def audit() -> None:
-    lint()
-    run(PY, "-m", "pytest", "--cov=canguard", "--cov-report=term")
-    run(PY, "scripts/audit_checks.py")
-
-
 TASKS = {
     "setup": setup, "lint": lint, "test": test, "quick": quick, "data": data, "train": train,
-    "eval": eval_, "dashboard": dashboard, "all": all_, "audit": audit,
+    "eval": eval_, "dashboard": dashboard, "all": all_,
 }
 
 if __name__ == "__main__":

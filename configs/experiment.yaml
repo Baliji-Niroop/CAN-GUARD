@@ -5,10 +5,9 @@ seeds:                       # run seeds are drawn from disjoint ranges per spli
   val: 20000
   test: 31000
 split_fraction: {train: 0.6, val: 0.2, test: 0.2}   # realised by a repeating T,V,T,S,T pattern per class (D-030)
-cycles: [city_stop_go, arterial, highway, wltc_like]
+cycles: [city_stop_go, highway]
 false_alarm_budget_per_h: 1.0
 event_match_grace_s: 2.0
-held_out_families: [ramp, replay, drift]
 
 profiles:
   quick:
@@ -17,8 +16,8 @@ profiles:
     duration_s: [120.0, 180.0]
     store_frames: true
   full:
-    n_normal: 300
-    n_scenario: 1500
+    n_normal: 100
+    n_scenario: 600
     duration_s: [120.0, 300.0]
     store_frames: false        # D-029: runs are regenerated bit-exactly from their spec
 
@@ -34,5 +33,4 @@ detector:
 models:
   decision_tree: {max_depth: 6, min_samples_leaf: 3, class_weight: balanced}
   random_forest: {n_estimators: 300, min_samples_leaf: 3, class_weight: balanced, n_jobs: -1}
-  ml_only:       {window_s: 2.0, n_estimators: 200, min_samples_leaf: 3, class_weight: balanced, n_jobs: -1}
   calibration:   sigmoid

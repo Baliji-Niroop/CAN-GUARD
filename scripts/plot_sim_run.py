@@ -57,5 +57,5 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--duration", type=float, default=240.0)
     args = ap.parse_args()
-    for c in ("city_stop_go", "arterial", "highway", "wltc_like"):
+    for c in ("city_stop_go", "highway"):
         print(plot(c, args.seed, args.duration, REPO_ROOT / "docs" / "results"))
