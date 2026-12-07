@@ -1,4 +1,4 @@
-"""Signal-by-check signature matrix and culprit ranking (docs/design/06 §3).
+"""Signal-by-check signature matrix and culprit ranking.
 
 Two layers:
 1. A qualitative signature (which checks a signal participates in, with sign) — documentation and fallback.

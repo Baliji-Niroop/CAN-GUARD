@@ -10,7 +10,7 @@ import pandas as pd
 import streamlit as st
 
 from canguard.eval.runner import artifacts_dir, frames_for
-from canguard.scenarios.labeler import build_run, data_dir, load_spec
+from canguard.scenarios.labeler import data_dir, load_spec
 from canguard.utils.config import REPO_ROOT
 
 RESULTS = REPO_ROOT / "docs" / "results"
@@ -76,13 +76,6 @@ def analyse_saved(profile: str, run_id: str) -> Result:
     spec = load_spec(profile, run_id)
     frames, labels = frames_for(spec, profile)
     return analyse_frames(profile, frames, spec["duration_s"], labels)
-
-
-@st.cache_data(show_spinner="Simulating the drive and analysing it…", max_entries=32)
-def analyse_spec(profile: str, spec_json: str) -> Result:
-    spec = json.loads(spec_json)
-    br = build_run(spec)
-    return analyse_frames(profile, br.frames, spec["duration_s"], br.labels)
 
 
 @st.cache_data(show_spinner=False)

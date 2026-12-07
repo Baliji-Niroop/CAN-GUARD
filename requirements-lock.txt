@@ -11,7 +11,6 @@ click==8.5.1
 cloudpickle==3.1.3
 colorama==0.4.6
 contourpy==1.4.0
-coverage==7.18.0
 crccheck==1.3.1
 cycler==0.12.1
 fonttools==4.69.1
@@ -41,7 +40,6 @@ pydeck==0.9.3
 Pygments==2.21.0
 pyparsing==3.3.3
 pytest==9.2.0
-pytest-cov==7.1.0
 python-can==4.6.1
 python-dateutil==4.0.0
 python-multipart==0.0.34

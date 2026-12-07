@@ -1,7 +1,7 @@
-"""Cross-platform task runner (Windows-friendly alternative to the Makefile).
+"""Cross-platform task runner.
 
 Usage:  python tasks.py <task> [<task> ...]
-Tasks mirror the Makefile targets: setup lint test quick data train eval dashboard all.
+Tasks: setup lint test quick data train eval dashboard all.
 """
 
 from __future__ import annotations
@@ -20,17 +20,16 @@ def run(*args: str) -> None:
 
 
 def setup() -> None:
-    """Pinned install on the reference interpreter (3.15); falls back to pyproject ranges elsewhere."""
-    if sys.version_info[:2] == (3, 15):
-        r = subprocess.run([PY, "-m", "pip", "install", "-r", "requirements-lock.txt"])
-        if r.returncode == 0:
-            run(PY, "-m", "pip", "install", "-e", ".", "--no-deps")
-            return
+    """Install the pinned dependencies; fall back to the version ranges in pyproject.toml if a pin is unavailable."""
+    r = subprocess.run([PY, "-m", "pip", "install", "-r", "requirements-lock.txt"])
+    if r.returncode == 0:
+        run(PY, "-m", "pip", "install", "-e", ".", "--no-deps")
+        return
     run(PY, "-m", "pip", "install", "-e", ".[dev]")
 
 
 def lint() -> None:
-    run(PY, "-m", "ruff", "check", "src", "tests", "app", "scripts", "tasks.py")
+    run(PY, "-m", "ruff", "check", "src", "tests", "app", "tasks.py")
 
 
 def test() -> None:

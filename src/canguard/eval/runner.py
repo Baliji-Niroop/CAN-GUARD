@@ -1,5 +1,5 @@
 """Training orchestration: calibrate the detector on validation-normal runs, process every run (regenerated from
-its spec, D-029), fit classifiers and baselines. Writes artifacts/<profile>/."""
+its spec), fit classifiers and baselines. Writes artifacts/<profile>/."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from canguard.utils.config import REPO_ROOT, load_vehicle_config, load_yaml
 
 
 def default_workers(workers: int | None) -> int:
-    """Cap pool size: each worker imports numpy/scipy/sklearn (~0.5 GB); 16 GB machines ran out with 24 (D-038)."""
+    """Cap pool size: each worker imports numpy/scipy/sklearn (~0.5 GB); 16 GB machines ran out with 24."""
     return workers or max(1, min(8, (os.cpu_count() or 2) - 1))
 
 
@@ -36,14 +36,14 @@ def load_specs(profile: str) -> list[dict]:
     return [json.loads((p / "spec.json").read_text(encoding="utf-8")) for p in sorted(d.iterdir())]
 
 
-def frames_for(spec: dict, profile: str | None = None, **build_kw):
-    """Stored frames if present (quick profile) and no stress overrides, else rebuild from spec."""
-    if profile and not build_kw:
+def frames_for(spec: dict, profile: str | None = None):
+    """Stored frames if present (quick profile), else rebuild from the spec."""
+    if profile:
         f = data_dir(profile) / "runs" / spec["run_id"] / "frames.parquet"
         if f.exists():
             lab = json.loads((f.parent / "labels.json").read_text(encoding="utf-8"))
             return pd.read_parquet(f), lab
-    br = build_run(spec, **build_kw)
+    br = build_run(spec)
     return br.frames, br.labels
 
 
@@ -55,7 +55,7 @@ def _val_residuals(args):
     return compute_residuals(grid, load_vehicle_config().vehicle)
 
 
-def calibrate(profile: str, specs: list[dict], workers: int | None = None, enabled_checks=None) -> Calibration:
+def calibrate(profile: str, specs: list[dict], workers: int | None = None) -> Calibration:
     exp = load_yaml("experiment")
     vn = [s for s in specs if s["split"] == "val" and s["kind"] == "normal"]
     with ProcessPoolExecutor(max_workers=default_workers(workers)) as ex:
@@ -63,8 +63,6 @@ def calibrate(profile: str, specs: list[dict], workers: int | None = None, enabl
     noise = NoiseModel.fit(res)
     det = detector_config()
     prm = DetectorParams(**{k: v for k, v in det.items() if k in DetectorParams.__dataclass_fields__})
-    if enabled_checks is not None:
-        prm.enabled_checks = tuple(enabled_checks)
     S = [cusum_stats(r, noise, prm)[1] for r in res]
     th, margin = calibrate_with_cv(S, [s["duration_s"] for s in vn], prm, exp["false_alarm_budget_per_h"])
     return Calibration(noise, th, margin, det)
@@ -73,15 +71,12 @@ def calibrate(profile: str, specs: list[dict], workers: int | None = None, enabl
 # ---------------- per-run processing ----------------
 def process_spec(args) -> dict:
     """Analyse one run; returns event rows (CAN-Guard / physics), timing-only event rows and window rows."""
-    spec, profile, calib_d, opts = args
+    spec, profile, calib_d = args
     calib = Calibration.from_dict(calib_d) if isinstance(calib_d, dict) else calib_d
     exp = load_yaml("experiment")
     grace = exp["event_match_grace_s"]
-    build_kw = opts.get("build_kw", {})
-    frames, labels = frames_for(spec, profile, **build_kw)
-    prm = calib.params(**opts.get("prm", {}))
-    an = analyze(frames, spec["duration_s"], calib, prm=prm, drop_signals=tuple(opts.get("drop_signals", ())),
-                 drop_messages=tuple(opts.get("drop_messages", ())))
+    frames, labels = frames_for(spec, profile)
+    an = analyze(frames, spec["duration_s"], calib)
     scen = labels["scenarios"]
     base = {"run_id": spec["run_id"], "split": spec["split"], "kind": spec["kind"], "cycle": spec["cycle"],
             "run_family": spec.get("family") or ""}
@@ -108,10 +103,8 @@ def process_spec(args) -> dict:
     return {"events": ev_rows, "timing_events": t_rows, "labels": labels, "hours": hours}
 
 
-def run_all(specs: list[dict], profile: str, calib: Calibration, workers: int | None = None,
-            opts: dict | None = None) -> dict:
-    opts = opts or {}
-    args = [(s, profile, calib, opts) for s in specs]
+def run_all(specs: list[dict], profile: str, calib: Calibration, workers: int | None = None) -> dict:
+    args = [(s, profile, calib) for s in specs]
     with ProcessPoolExecutor(max_workers=default_workers(workers)) as ex:
         results = list(ex.map(process_spec, args, chunksize=2))
     ev = pd.DataFrame([r for res in results for r in res["events"]])

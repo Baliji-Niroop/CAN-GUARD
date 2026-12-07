@@ -1,4 +1,4 @@
-"""Template-based plain-language explanations (docs/design/06 §9)."""
+"""Template-based plain-language explanations."""
 
 from __future__ import annotations
 

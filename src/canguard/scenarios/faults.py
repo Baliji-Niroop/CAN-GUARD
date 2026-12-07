@@ -1,4 +1,4 @@
-"""Sensor-fault injectors (docs/design/05 §4). Faults modify the 100 Hz sensor reading before CAN encoding; counters,
+"""Sensor-fault injectors. Faults modify the 100 Hz sensor reading before CAN encoding; counters,
 CRC and timing stay healthy, except the `dropout` variant with missing frames."""
 
 from __future__ import annotations

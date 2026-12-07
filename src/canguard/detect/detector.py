@@ -1,4 +1,4 @@
-"""EWMA + CUSUM detection on normalised residuals, timing alarms, and event segmentation (docs/design/06 §4-5)."""
+"""EWMA + CUSUM detection on normalised residuals, timing alarms, and event segmentation."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from canguard.physics.residuals import NoiseModel
 class DetectorParams:
     ewma_lambda: float = 0.1
     cusum_k: float = 1.0
-    cusum_cap_ratio: float = 1.2  # S is capped at ratio x threshold at detection time (no windup, D-039)
+    cusum_cap_ratio: float = 1.2  # S is capped at ratio x threshold at detection time (no windup)
     bias_tau_s: float = 120.0
     bias_freeze_z: float = 2.0
     warmup_s: float = 20.0
@@ -27,9 +27,6 @@ class DetectorParams:
     timing_rate_max: float = 1.5
     timing_gap_periods: float = 5.0
     thresholds: dict[str, float] = field(default_factory=lambda: dict.fromkeys(CHECKS, 30.0))
-    enabled_checks: tuple[str, ...] = CHECKS
-    use_timing: bool = True
-    use_physics: bool = True
 
 
 @dataclass
@@ -142,9 +139,7 @@ def segment(alarms: dict[str, np.ndarray], t: np.ndarray, prm: DetectorParams, d
 
 
 def physics_alarms(S: np.ndarray, prm: DetectorParams) -> dict[str, np.ndarray]:
-    if not prm.use_physics:
-        return {}
-    return {c: S[:, j] > prm.thresholds[c] for j, c in enumerate(CHECKS) if c in prm.enabled_checks}
+    return {c: S[:, j] > prm.thresholds[c] for j, c in enumerate(CHECKS)}
 
 
 def count_events(alarm: np.ndarray, dt: float, merge_gap_s: float) -> int:

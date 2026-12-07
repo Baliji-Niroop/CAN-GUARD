@@ -1,8 +1,8 @@
-"""Attack injectors as FrameOps on the simulated frame plan (docs/design/05 §2-3, D-015).
+"""Attack injectors as FrameOps on the simulated frame plan.
 
 SYNTHETIC ONLY: these functions manipulate rows of an in-memory frame plan produced by our own simulator, for the
 python-can *virtual* bus or offline parquet files. They contain no real-vehicle identifiers and no transmission
-code for physical interfaces (see docs/design/08).
+code for physical interfaces.
 
 A1: extra frames beside the genuine sender (stale counter and/or invalid CRC, doubled rate).
 A2: genuine content replaced with valid counter/CRC/period (compromised sender or rewriting gateway).
@@ -22,8 +22,7 @@ def _window(plan: pd.DataFrame, scen: dict) -> np.ndarray:
     return (t >= scen["start"]) & (t < scen["end"])
 
 
-def _spoof_values(fam: str, prm: dict, genuine: np.ndarray, t: np.ndarray, start: float, end: float,
-                  lookup) -> np.ndarray:
+def _spoof_values(fam: str, prm: dict, genuine: np.ndarray, t: np.ndarray, lookup) -> np.ndarray:
     if fam == "fixed_value":
         return np.full_like(genuine, prm["value"])
     if fam in ("constant_offset", "step"):
@@ -56,8 +55,7 @@ def value_attack_op(scen: dict, meas: pd.DataFrame, dt: float = 0.01) -> FrameOp
                 return col[np.clip((tt / dt).astype(int), 0, nmax)]
 
             if s in targets or fam == "replay":
-                new_vals[s] = _spoof_values(fam, prm, plan.loc[w, s].to_numpy(), t, scen["start"], scen["end"],
-                                            lookup)
+                new_vals[s] = _spoof_values(fam, prm, plan.loc[w, s].to_numpy(), t, lookup)
         if lvl == "A2":
             for s, v in new_vals.items():
                 plan.loc[w, s] = v

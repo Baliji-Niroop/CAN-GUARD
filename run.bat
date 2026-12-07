@@ -1,5 +1,5 @@
 @echo off
-REM CAN-Guard: one-click run (SIMULATED DATA). Sets up, trains the quick models if missing, opens the dashboard.
+REM CAN-Guard one-click run (SIMULATED DATA): set up, build data and models if missing, open the dashboard.
 cd /d "%~dp0"
 set "PY=.venv\Scripts\python.exe"
 
@@ -9,9 +9,9 @@ if not exist "%PY%" (
     "%PY%" tasks.py setup || (pause & exit /b 1)
 )
 
-if not exist "artifacts\quick\models.joblib" (
-    echo Generating data and training models ^(first run only, ~3 min^)...
-    "%PY%" tasks.py quick || (pause & exit /b 1)
+if not exist "artifacts\full\models.joblib" (
+    echo Generating data and training models ^(first run only, about 2 min^)...
+    "%PY%" tasks.py all || (pause & exit /b 1)
 )
 
 echo Opening dashboard at http://localhost:8501  ^(close this window to stop^)

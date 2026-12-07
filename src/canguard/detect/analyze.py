@@ -41,11 +41,9 @@ class Calibration:
     margin: float
     detector: dict = field(default_factory=dict)
 
-    def params(self, **overrides) -> DetectorParams:
+    def params(self) -> DetectorParams:
         prm = DetectorParams(**{k: v for k, v in self.detector.items() if k in DetectorParams.__dataclass_fields__})
         prm.thresholds = dict(self.thresholds)
-        for k, v in overrides.items():
-            setattr(prm, k, v)
         return prm
 
     def save(self, path: Path) -> None:
@@ -81,24 +79,12 @@ class Analysis:
     decoded: dict
 
 
-def decode_run(frames: pd.DataFrame, duration: float, drop_signals: tuple[str, ...] = (),
-               drop_messages: tuple[str, ...] = ()):
+def decode_run(frames: pd.DataFrame, duration: float):
     cfg = load_can_config()
     unk = unknown_id_counts(frames, duration, cfg)
-    if drop_messages:
-        ids = [cfg.by_name(m).id for m in drop_messages]
-        frames = frames[~frames["can_id"].isin(ids)]
     decoded = decode_frames(frames)
     grid = resample(decoded, duration)
-    for m in drop_messages:
-        for s in cfg.by_name(m).signals:
-            grid[s.name] = np.nan
-    for s in drop_signals:
-        grid[s] = np.nan
     timing = timing_stats(decoded, duration, unknown_counts=unk)
-    for m in drop_messages:  # an unseen message cannot raise timing alarms
-        for col in [c for c in timing.columns if c.startswith(m + "_")]:
-            timing[col] = 1.0 if col.endswith(("_rate", "_gap")) else 0.0
     return decoded, grid, timing
 
 
@@ -118,18 +104,16 @@ def _suspects_for(ev: Event, grid, z, noise: NoiseModel, p: VehicleParams) -> Su
 
 
 def analyze(frames: pd.DataFrame, duration: float, calib: Calibration, p: VehicleParams | None = None,
-            prm: DetectorParams | None = None, drop_signals: tuple[str, ...] = (),
-            drop_messages: tuple[str, ...] = (), dt: float = 0.01) -> Analysis:
+            dt: float = 0.01) -> Analysis:
     p = p or load_vehicle_config().vehicle
-    prm = prm or calib.params()
-    decoded, grid, timing = decode_run(frames, duration, drop_signals, drop_messages)
+    prm = calib.params()
+    decoded, grid, timing = decode_run(frames, duration)
     res = compute_residuals(grid, p, dt)
     cap = np.array([prm.thresholds[c] * prm.cusum_cap_ratio for c in CHECKS])
     z, S = cusum_stats(res, calib.noise, prm, dt, cap=cap)
     talarm = timing_alarms(timing, len(grid), prm, dt=dt)
     alarms = physics_alarms(S, prm)
-    if prm.use_timing:
-        alarms.update({m: talarm[m].to_numpy() for m in talarm.columns})
+    alarms.update({m: talarm[m].to_numpy() for m in talarm.columns})
     t = grid["t"].to_numpy()
     events = segment(alarms, t, prm, dt)
     sus = [_suspects_for(e, grid, z, calib.noise, p) for e in events]

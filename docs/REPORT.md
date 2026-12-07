@@ -64,7 +64,7 @@ alarms were measured on 20 normal test drives (1.19 h).
 **Culprit signal:** the correct signal is ranked first in 77 % of detected single-signal scenarios. Dropout is the
 weakest (43 %).
 
-**Confusion matrix** (`confusion_canguard_rf.md`, events): 70 of 79 fault events and 39 of 43 attack events are
+**Confusion matrix** (`confusion_canguard_rf.csv`, events): 70 of 79 fault events and 39 of 43 attack events are
 labelled correctly. 188 of 199 benign events are labelled benign; 7 benign events are dismissed as normal and 4 are
 called faults; none is called an attack.
 

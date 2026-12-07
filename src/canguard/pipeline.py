@@ -1,4 +1,4 @@
-"""CAN-Guard pipeline CLI (D-006).
+"""CAN-Guard pipeline CLI.
 
 python -m canguard.pipeline --profile quick|full data|train|eval|all
 
@@ -28,10 +28,10 @@ def step_train(profile: str, workers: int | None) -> None:
     train(profile, workers=workers)
 
 
-def step_eval(profile: str, workers: int | None) -> None:
+def step_eval(profile: str) -> None:
     from canguard.eval.report import evaluate
 
-    evaluate(profile, workers=workers)
+    evaluate(profile)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         elif s == "train":
             step_train(a.profile, a.workers)
         elif s == "eval":
-            step_eval(a.profile, a.workers)
+            step_eval(a.profile)
     return 0
 
 

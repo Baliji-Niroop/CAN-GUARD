@@ -1,4 +1,4 @@
-"""Phase 3: DBC, codec bit-exactness vs cantools, CRC, round trip, periods/jitter, batch vs virtual-bus stream."""
+"""DBC, codec bit-exactness vs cantools, CRC, round trip, periods/jitter, batch vs virtual-bus stream."""
 
 import numpy as np
 import pandas as pd

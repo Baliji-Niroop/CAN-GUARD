@@ -1,4 +1,4 @@
-"""Closed-form vehicle relations (docs/design/04_vehicle_model_spec.md §3). SI units unless suffixed.
+"""Closed-form vehicle relations. SI units unless suffixed.
 
 Sign convention: positive yaw rate = left turn; positive steering angle = left. Reference speed v is the
 rear-axle-centre forward speed. All functions accept numpy arrays.
@@ -33,7 +33,7 @@ def speed_from_rpm(rpm, gear, p: VehicleParams, radius=None):
 
 
 def wheel_speeds(v, yaw_rate, p: VehicleParams):
-    """Kinematic wheel-centre speeds (FL, FR, RL, RR) [m/s] for rigid body, zero slip angle (§3.3)."""
+    """Kinematic wheel-centre speeds (FL, FR, RL, RR) [m/s] for rigid body, zero slip angle."""
     v = np.asarray(v, dtype=float)
     w = np.asarray(yaw_rate, dtype=float)
     rl = v - w * p.track_rear_m / 2
@@ -45,7 +45,7 @@ def wheel_speeds(v, yaw_rate, p: VehicleParams):
 
 
 def yaw_rate_ss(v, delta, p: VehicleParams):
-    """Steady-state yaw rate psi_dot = v*delta / (L + K_us*v^2/g) [rad/s] (§3.4)."""
+    """Steady-state yaw rate psi_dot = v*delta / (L + K_us*v^2/g) [rad/s]."""
     v = np.asarray(v, dtype=float)
     return v * np.asarray(delta, dtype=float) / (p.wheelbase_m + p.understeer_gradient * v**2 / G)
 
@@ -69,7 +69,7 @@ def engine_drag_torque(rpm):
 
 
 def resistance_force(v, p: VehicleParams, mass=None):
-    """Aero + rolling resistance [N] (flat road, D-011)."""
+    """Aero + rolling resistance [N] (flat road)."""
     m = p.mass_kg if mass is None else mass
     v = np.asarray(v, dtype=float)
     return 0.5 * p.air_density * p.drag_area_m2 * v * np.abs(v) + p.rolling_resistance * m * G * np.sign(v)

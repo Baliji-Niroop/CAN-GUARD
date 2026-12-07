@@ -114,7 +114,7 @@ def sidebar() -> str | None:
         choice = st.selectbox("Model", profiles, label_visibility="collapsed", index=profiles.index(cur), format_func=lambda p: names[p],
                               key="profile",
                               help="Which trained detector/classifier to use. 'Full' is the one the reported results come from. 'Quick' is a tiny model "
-                                   "built by `make quick` for fast demos; its verdicts are much less reliable.")
+                                   "built by `python tasks.py quick` for fast demos; its verdicts are much less reliable.")
     return choice
 
 

@@ -1,4 +1,4 @@
-# Generic Indian 5-speed manual FWD hatchback. ALL VALUES ARE ASSUMPTIONS (DECISIONS D-010, D-012).
+# Generic Indian 5-speed manual FWD hatchback. ALL VALUES ARE ASSUMPTIONS, not measured data.
 # Not any specific commercial model.
 vehicle:
   mass_kg: 1000.0

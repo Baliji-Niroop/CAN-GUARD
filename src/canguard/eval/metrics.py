@@ -1,4 +1,4 @@
-"""Metrics (docs/design/07 §5). Inputs are per-system event tables with columns
+"""Metrics. Inputs are per-system event tables with columns
 run_id, split, kind, t_on, t_off, pred, confidence, scenario_idx, truth, [top_suspect, suspect_set, suspects]."""
 
 from __future__ import annotations

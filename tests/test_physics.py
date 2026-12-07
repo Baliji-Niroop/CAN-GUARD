@@ -1,4 +1,4 @@
-"""Phase 4: residuals on normal data, culprit localisation for injected single-signal spoofs, calibration."""
+"""residuals on normal data, culprit localisation for injected single-signal spoofs, calibration."""
 
 import numpy as np
 import pytest

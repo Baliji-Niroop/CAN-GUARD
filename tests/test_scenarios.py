@@ -1,4 +1,4 @@
-"""Phase 5: injector determinism, protocol tell-tales per attacker level, fault semantics, labels and manifest."""
+"""injector determinism, protocol tell-tales per attacker level, fault semantics, labels and manifest."""
 
 import hashlib
 
@@ -46,7 +46,7 @@ def test_split_seeds_disjoint():
     specs = plan_dataset("full")
     by = {sp: {s["seed"] for s in specs if s["split"] == sp} for sp in ("train", "val", "test")}
     assert not (by["train"] & by["val"]) and not (by["train"] & by["test"]) and not (by["val"] & by["test"])
-    assert min(by["test"]) >= 31000  # D-024
+    assert min(by["test"]) >= 31000
 
 
 @pytest.mark.parametrize("idx", [100, 133, 312])

@@ -139,12 +139,3 @@ def metric_bars(df: pd.DataFrame, col: str, highlight: str | None, fmt: str = ".
     top = xmax if xmax is not None else max(vals + [1e-9]) * 1.25
     fig.update_xaxes(range=[0, top], tickformat=fmt if "%" in fmt else None)
     return _layout(fig, 60 + 34 * len(d), "", "", "")
-
-
-def line_xy(x: list, ys: dict[str, list], xtitle: str, ytitle: str, height: int = 260) -> go.Figure:
-    fig = go.Figure()
-    for i, (name, y) in enumerate(list(ys.items())[:3]):
-        fig.add_trace(go.Scatter(x=x, y=y, name=name, mode="lines+markers", line={"width": 2, "color": SERIES[i]},
-                                 marker={"size": 8, "line": {"width": 2, "color": "#FFFFFF"}},
-                                 hovertemplate=f"{name}: %{{y:.2f}}<br>{xtitle} %{{x}}<extra></extra>"))
-    return _layout(fig, height, "", xtitle, ytitle)

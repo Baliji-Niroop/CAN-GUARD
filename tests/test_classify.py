@@ -1,4 +1,4 @@
-"""Phase 6: end-to-end inference, features, rules, baselines, explanation, and leakage guards."""
+"""end-to-end inference, features, rules, baselines, explanation, and leakage guards."""
 
 import numpy as np
 import pandas as pd
@@ -43,7 +43,7 @@ def test_end_to_end_inference_outputs_verdict(calib):
     k = an.events.index(hit[0])
     assert an.suspects[k].top == "whl_spd_rl"
     # train a tiny model on quick events to exercise the verdict path
-    res = [process_spec((s, "quick", calib, {"windows": False})) for s in load_specs("quick")[:25]]
+    res = [process_spec((s, "quick", calib)) for s in load_specs("quick")[:25]]
     ev = pd.DataFrame([r for x in res for r in x["events"]])
     ev["split"] = "train"
     clf = EventClassifier("decision_tree", {"max_depth": 4}).fit(ev, None)

@@ -1,4 +1,4 @@
-# Scenario families and parameter ranges (docs/design/05). Ranges are deliberately wide (shortcut-learning check).
+# Scenario families and parameter ranges. Ranges are deliberately wide so the classifier cannot learn shortcuts.
 # Magnitudes are in signal units. "scale" per signal = typical magnitude used to size offsets/spikes.
 signals:
   whl_spd_fl:   {scale: 10.0,  min: 0.0,    max: 255.0, fixed: [0.0, 150.0]}
@@ -40,7 +40,7 @@ benign:
     low_mu_spin:        {n_events: [1, 2], duration_s: [2.0, 6.0]}
 
 generation:
-  min_start_s: 25.0             # after detector warm-up (D-026)
+  min_start_s: 25.0             # after detector warm-up
   end_guard_s: 5.0
   compound_prob: 0.15           # second, later, non-overlapping scenario in the same run
   analog_targets: [whl_spd_fl, whl_spd_fr, whl_spd_rl, whl_spd_rr, eng_rpm, throttle_pct, brake_press,

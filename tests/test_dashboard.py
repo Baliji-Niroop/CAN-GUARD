@@ -1,6 +1,6 @@
 """Dashboard: every page loads and every control option runs without an exception (streamlit AppTest, headless).
 
-Needs quick artifacts (`make quick`). Uses the quick profile so it is fast and independent of the full experiment.
+Needs quick artifacts (`python tasks.py quick`). Uses the quick profile so it is fast and independent of the full experiment.
 """
 
 import sys
@@ -13,7 +13,7 @@ from canguard.eval.runner import artifacts_dir
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 
 pytestmark = pytest.mark.skipif(not (artifacts_dir("quick") / "models.joblib").exists(),
-                                reason="run `make quick` first")
+                                reason="run `python tasks.py quick` first")
 APP = str(Path(__file__).resolve().parents[1] / "app" / "dashboard.py")
 
 

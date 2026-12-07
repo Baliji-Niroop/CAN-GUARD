@@ -1,8 +1,6 @@
 # Results summary (auto-generated)
 
-> **SIMULATED DATA: all results come from a vehicle simulator, not a real car.** Every number below was produced by `make eval` (`python -m canguard.pipeline --profile full eval`) on the **test** split.
-
-Profile: `full` · split: `test` · runtime 1 s.
+> **SIMULATED DATA: all results come from a vehicle simulator, not a real car.** Every number below was produced by `python -m canguard.pipeline --profile full eval` on the **test** split.
 
 ## Main results (test split)
 

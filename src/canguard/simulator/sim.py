@@ -1,4 +1,4 @@
-"""Time-domain vehicle + driver simulation at 100 Hz (docs/design/04).
+"""Time-domain vehicle + driver simulation at 100 Hz.
 
 Produces ground truth and measured (sensor-model) signals for the 12 canonical signals. Benign disturbances
 (tyre radius, payload, ABS, clutch slip, speed bumps, low-mu spin) are part of the simulated world.
@@ -21,7 +21,6 @@ SIGNALS = (
     "whl_spd_fl", "whl_spd_fr", "whl_spd_rl", "whl_spd_rr", "eng_rpm", "gear", "clutch_sw",
     "throttle_pct", "brake_press", "steer_angle", "accel_x", "yaw_rate",
 )
-ANALOG_SIGNALS = tuple(s for s in SIGNALS if s not in ("gear", "clutch_sw"))
 
 
 @dataclass

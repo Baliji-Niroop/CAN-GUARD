@@ -8,7 +8,6 @@ This module only ever opens the *virtual* interface.
 from __future__ import annotations
 
 import threading
-import time
 from collections.abc import Iterator
 
 import can
@@ -80,20 +79,3 @@ def cantools_decode(ft: pd.DataFrame, cfg: CanConfig | None = None) -> dict[str,
         d["t_recv"] = float(ft["t_recv"].iloc[i])
         rows[msg.name].append(d)
     return {k: pd.DataFrame(v) for k, v in rows.items()}
-
-
-def live_stream(ft: pd.DataFrame, channel: str = "canguard-live", speed: float = 1.0,
-                stop: threading.Event | None = None) -> None:
-    """Replay frames onto the virtual bus paced in (scaled) real time. Used by the dashboard Stream mode."""
-    tx = _bus(channel)
-    t0 = time.perf_counter()
-    try:
-        for m in frames_to_messages(ft):
-            if stop is not None and stop.is_set():
-                break
-            delay = m.timestamp / speed - (time.perf_counter() - t0)
-            if delay > 0:
-                time.sleep(delay)
-            tx.send(m)
-    finally:
-        tx.shutdown()

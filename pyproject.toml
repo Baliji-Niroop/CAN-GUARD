@@ -9,6 +9,10 @@ description = "CAN-Guard: physics-based attack-vs-fault discrimination and culpr
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+keywords = ["CAN bus", "intrusion detection", "automotive security", "anomaly detection", "simulation"]
+
+[project.urls]
+Repository = "https://github.com/Baliji-Niroop/CAN-GUARD"
 dependencies = [
   "numpy>=1.26",
   "pandas>=2.1",
@@ -27,7 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-cov>=4", "ruff>=0.4"]
+dev = ["pytest>=8", "ruff>=0.4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -35,7 +39,7 @@ where = ["src"]
 [tool.ruff]
 line-length = 110
 target-version = "py311"
-src = ["src", "tests", "app", "scripts"]
+src = ["src", "tests", "app"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "NPY"]
@@ -44,4 +48,3 @@ ignore = ["E501"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ""
-markers = ["slow: long-running tests"]

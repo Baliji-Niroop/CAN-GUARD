@@ -1,4 +1,4 @@
-"""Match detected events / windows to labelled scenarios (docs/design/07 §4)."""
+"""Match detected events / windows to labelled scenarios."""
 
 from __future__ import annotations
 

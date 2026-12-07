@@ -1,6 +1,6 @@
-"""Dataset planning, deterministic run building, labels and manifest (docs/design/05 §6-7).
+"""Dataset planning, deterministic run building, labels and manifest.
 
-A run is fully determined by its spec (labels.json): rebuilding it reproduces the frames bit-exactly (D-029).
+A run is fully determined by its spec (labels.json): rebuilding it reproduces the frames bit-exactly.
 """
 
 from __future__ import annotations
@@ -118,23 +118,13 @@ class BuiltRun:
     spec: dict
     labels: dict
     meas: pd.DataFrame          # sensor-level signals after faults (before CAN)
-    truth: pd.DataFrame
     frames: pd.DataFrame
 
 
-def build_run(spec: dict, scen_cfg: dict | None = None, vcfg=None, store_truth: bool = False,
-              sensor_noise_scale: float = 1.0, param_overrides: dict | None = None) -> BuiltRun:
-    """Simulate, inject, schedule frames. Deterministic in spec. Overrides are for stress tests only."""
+def build_run(spec: dict, scen_cfg: dict | None = None, vcfg=None) -> BuiltRun:
+    """Simulate, inject, schedule frames. Deterministic in spec."""
     scen_cfg = scen_cfg or load_yaml("scenarios")
     vcfg = vcfg or load_vehicle_config()
-    if sensor_noise_scale != 1.0 or param_overrides:
-        vcfg = vcfg.model_copy(deep=True)
-        for nm in ("whl_spd", "eng_rpm", "throttle_pct", "brake_press", "steer_angle", "accel_x", "yaw_rate"):
-            sp = getattr(vcfg.sensors, nm)
-            sp.noise *= sensor_noise_scale
-            sp.vibration *= sensor_noise_scale
-        for k, v in (param_overrides or {}).items():
-            setattr(vcfg.vehicle, k, v)
     dt = vcfg.sim.dt
     seed, duration = spec["seed"], spec["duration_s"]
     cycle = generate_cycle(spec["cycle"], duration, seed, dt)
@@ -170,7 +160,7 @@ def build_run(spec: dict, scen_cfg: dict | None = None, vcfg=None, store_truth: 
         "config_hash": config_hash({"v": vcfg.model_dump(), "s": scen_cfg}),
         "simulated": True, "scenarios": labels_sc,
     }
-    return BuiltRun(spec, labels, meas, run.truth if store_truth else None, frames)
+    return BuiltRun(spec, labels, meas, frames)
 
 
 def _build_and_store(args) -> dict:

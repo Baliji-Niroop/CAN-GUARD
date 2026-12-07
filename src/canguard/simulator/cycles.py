@@ -1,4 +1,4 @@
-"""Seeded driving-cycle generator (docs/design/04 §4).
+"""Seeded driving-cycle generator.
 
 A cycle is a target-speed profile on the simulation grid plus a list of path events (turns, roundabouts,
 lane changes).

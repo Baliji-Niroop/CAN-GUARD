@@ -79,22 +79,9 @@ def _md(df: pd.DataFrame, floatfmt: str = ".3f") -> str:
 
 
 def _save(df: pd.DataFrame, out: Path, name: str, title: str, note: str = "") -> str:
+    """Write the table as CSV and return its markdown section (collected into results_summary.md)."""
     df.to_csv(out / f"{name}.csv")
-    txt = f"## {title}\n\n{note}\n\n{_md(df)}\n"
-    (out / f"{name}.md").write_text(f"> {SIMULATED_DATA_NOTICE}\n\n" + txt, encoding="utf-8")
-    return txt
-
-
-def _bar(df: pd.DataFrame, col: str, out: Path, name: str, title: str, ylabel: str) -> None:
-    fig, ax = plt.subplots(figsize=(9, 4))
-    df[col].plot.bar(ax=ax, color="#3b6ea5")
-    ax.set_title(f"{title}\n(SIMULATED DATA)")
-    ax.set_ylabel(ylabel)
-    ax.set_ylim(0, max(1.0, float(np.nanmax(df[col].to_numpy())) * 1.1) if len(df) else 1)
-    plt.xticks(rotation=35, ha="right")
-    fig.tight_layout()
-    fig.savefig(out / f"{name}.png", dpi=90)
-    plt.close(fig)
+    return f"## {title}\n\n{note}\n\n{_md(df)}\n"
 
 
 def _confusion_png(cm: pd.DataFrame, out: Path, name: str, title: str) -> None:
@@ -113,7 +100,7 @@ def _confusion_png(cm: pd.DataFrame, out: Path, name: str, title: str) -> None:
     plt.close(fig)
 
 
-def evaluate(profile: str, workers: int | None = None, split: str = "test", out_dir: Path | None = None) -> dict:
+def evaluate(profile: str, split: str = "test", out_dir: Path | None = None) -> pd.DataFrame:
     t0 = time.time()
     exp = load_yaml("experiment")
     grace = exp["event_match_grace_s"]
@@ -125,7 +112,6 @@ def evaluate(profile: str, workers: int | None = None, split: str = "test", out_
     res = {"events": pd.read_parquet(art / "events.parquet"),
            "timing_events": pd.read_parquet(art / "timing_events.parquet")}
     sections: list[str] = []
-    summary: dict = {"profile": profile, "split": split}
 
     # 1. main comparison table: four systems on the same events
     sys_ev = system_tables(res, models, labels, grace)
@@ -138,7 +124,6 @@ def evaluate(profile: str, workers: int | None = None, split: str = "test", out_
                           "normal runs; culprit_top1_single = suspect signal correct on detected single-signal "
                           "scenarios. physics_only, canguard_dt and canguard_rf share one detector and differ only "
                           "in classification; timing_only looks at CAN protocol anomalies only."))
-    summary["main"] = main.reset_index().to_dict("records")
     cg, sc = sys_ev["canguard_rf"], scs["canguard_rf"]
 
     # 2. confusion matrix
@@ -164,10 +149,9 @@ def evaluate(profile: str, workers: int | None = None, split: str = "test", out_
     plt.close(fig)
     _pr_roc(cg[cg["split"] == split], models["random_forest"], out)
 
-    write_summary(out, summary, sections, split, time.time() - t0)
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, default=float), encoding="utf-8")
+    write_summary(out, profile, sections, split)
     print(f"[eval] {profile}/{split}: wrote {out} ({time.time() - t0:.0f} s)")
-    return summary
+    return main
 
 
 def _pr_roc(ev: pd.DataFrame, clf, out: Path) -> None:
@@ -198,14 +182,13 @@ def _pr_roc(ev: pd.DataFrame, clf, out: Path) -> None:
     plt.close(fig)
 
 
-def write_summary(out: Path, summary: dict, sections: list[str], split: str, seconds: float) -> None:
+def write_summary(out: Path, profile: str, sections: list[str], split: str) -> None:
     hdr = [
         "# Results summary (auto-generated)",
         "",
-        f"> **{SIMULATED_DATA_NOTICE}** Every number below was produced by `make eval` "
-        f"(`python -m canguard.pipeline --profile {summary['profile']} eval`) on the **{split}** split.",
-        "",
-        f"Profile: `{summary['profile']}` · split: `{split}` · runtime {seconds:.0f} s.",
+        f"> **{SIMULATED_DATA_NOTICE}** Every number below was produced by "
+        f"`python -m canguard.pipeline --profile {profile} eval` on the **{split}** split.",
         "",
     ]
-    (out / "results_summary.md").write_text("\n".join(hdr) + "\n" + "\n".join(sections), encoding="utf-8")
+    text = "\n".join(hdr) + "\n" + "\n".join(sections)
+    (out / "results_summary.md").write_text(text, encoding="utf-8")

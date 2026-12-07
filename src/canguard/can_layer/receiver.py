@@ -1,7 +1,7 @@
 """Receiver side: decode a FrameTable, resample to a 100 Hz grid, compute timing / counter / CRC statistics.
 
-Signal reconstruction uses *all* frames, including ones with bad CRC (models receivers that do not check E2E;
-D-020). Timing statistics are what the protocol checks consume.
+Signal reconstruction uses *all* frames, including ones with bad CRC (models receivers that do not check E2E).
+Timing statistics are what the protocol checks consume.
 """
 
 from __future__ import annotations

@@ -1,10 +1,10 @@
-# Experiment configuration: profiles, splits, seeds, budget, model hyper-parameters (docs/design/07).
-# Thresholds and hyper-parameters are tuned on VALIDATION only; the test split is evaluated once (DECISIONS).
-seeds:                       # run seeds are drawn from disjoint ranges per split (D-024: test starts at 31000)
+# Experiment configuration: profiles, splits, seeds, budget, model hyper-parameters.
+# Thresholds and hyper-parameters are tuned on VALIDATION only; the test split is only used for reporting.
+seeds:                       # run seeds are drawn from disjoint ranges per split (test starts at 31000)
   train: 10000
   val: 20000
   test: 31000
-split_fraction: {train: 0.6, val: 0.2, test: 0.2}   # realised by a repeating T,V,T,S,T pattern per class (D-030)
+split_fraction: {train: 0.6, val: 0.2, test: 0.2}   # realised by a repeating T,V,T,S,T pattern per class
 cycles: [city_stop_go, highway]
 false_alarm_budget_per_h: 1.0
 event_match_grace_s: 2.0
@@ -19,7 +19,7 @@ profiles:
     n_normal: 100
     n_scenario: 600
     duration_s: [120.0, 300.0]
-    store_frames: false        # D-029: runs are regenerated bit-exactly from their spec
+    store_frames: false        # runs are regenerated bit-exactly from their spec
 
 detector:
   ewma_lambda: 0.1
