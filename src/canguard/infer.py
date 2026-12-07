@@ -15,6 +15,7 @@ from canguard.eval.runner import artifacts_dir
 @lru_cache(maxsize=4)
 def load_artifacts(profile: str = "quick"):
     d = artifacts_dir(profile)
+    # joblib is pickle: only load artifacts this project's pipeline wrote locally, never untrusted files.
     return Calibration.load(d / "calibration.json"), joblib.load(d / "models.joblib")
 
 
