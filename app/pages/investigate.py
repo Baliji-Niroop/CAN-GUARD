@@ -53,8 +53,7 @@ run_id = st.selectbox(
     format_func=lambda r: (lambda x: f"{r} · {x.cycle.replace('_', ' ')} · {x.duration_s:.0f} s"
                            + (f" · target: {x.targets}" if x.targets else ""))(sub.set_index("run_id").loc[r]),
     key=f"drive_{split}_{what}_{fam}",
-    help="Each drive is 2–5 minutes of simulated driving on one cycle (city stop-and-go, arterial road, highway or "
-         "a WLTC-like mix).")
+    help="Each drive is 2–5 minutes of simulated driving on one cycle (city stop-and-go or highway).")
 
 res = analyse_saved(profile, run_id)
 

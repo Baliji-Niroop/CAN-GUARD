@@ -195,7 +195,8 @@ def simulate(
             can_shift = t - last_shift > d.min_shift_interval_s
             if gear >= 2 and n_pred_cur < p.idle_rpm * 1.05 and vt < 3.0:
                 mode, mode_t = "coast", 0.0  # avoid lugging below idle: clutch in
-            elif (n_pred_cur > n_up and (u > -0.2 or n_pred_cur > n_up + 1500) and gear < 5 and can_shift)                     or n_pred_cur > p.redline_rpm - 200:
+            elif (n_pred_cur > n_up and (u > -0.2 or n_pred_cur > n_up + 1500) and gear < 5 and can_shift) \
+                    or n_pred_cur > p.redline_rpm - 200:
                 if gear < 5:
                     shift_from, shift_to = gear, gear + 1
                     mode, mode_t = "shift", 0.0
@@ -254,9 +255,7 @@ def simulate(
         if mode in ("engaged", "slip"):
             gear_rep = gear
             clutch = 0
-        if mode in ("engaged", "slip") and mode_t == 0.0 and clutch == 1:
-            pass
-        elif mode == "engaged" and v < d.clutch_in_below_mps and vt < 0.5 and u < 0:
+        if mode == "engaged" and v < d.clutch_in_below_mps and vt < 0.5 and u < 0:
             mode, mode_t = "coast", 0.0
             clutch = 1
 

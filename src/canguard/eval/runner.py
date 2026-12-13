@@ -4,7 +4,6 @@ its spec), fit classifiers and baselines. Writes artifacts/<profile>/."""
 from __future__ import annotations
 
 import json
-import os
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -19,12 +18,7 @@ from canguard.eval.matching import match_event, truth_of
 from canguard.physics.checks import compute_residuals
 from canguard.physics.residuals import NoiseModel
 from canguard.scenarios.labeler import build_run, data_dir
-from canguard.utils.config import REPO_ROOT, load_vehicle_config, load_yaml
-
-
-def default_workers(workers: int | None) -> int:
-    """Cap pool size: each worker imports numpy/scipy/sklearn (~0.5 GB); 16 GB machines ran out with 24."""
-    return workers or max(1, min(8, (os.cpu_count() or 2) - 1))
+from canguard.utils.config import REPO_ROOT, default_workers, load_vehicle_config, load_yaml
 
 
 def artifacts_dir(profile: str) -> Path:
@@ -99,8 +93,7 @@ def process_spec(args) -> dict:
 
     ev_rows = rows_for(an.events, an.features, an.suspects)
     t_rows = rows_for(an.timing_events, an.timing_features)
-    hours = spec["duration_s"] / 3600
-    return {"events": ev_rows, "timing_events": t_rows, "labels": labels, "hours": hours}
+    return {"events": ev_rows, "timing_events": t_rows, "labels": labels}
 
 
 def run_all(specs: list[dict], profile: str, calib: Calibration, workers: int | None = None) -> dict:

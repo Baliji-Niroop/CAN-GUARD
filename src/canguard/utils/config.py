@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -101,6 +102,11 @@ def load_yaml(name_or_path: str | Path) -> dict[str, Any]:
 
 def load_vehicle_config(path: str | Path = "vehicle_hatchback") -> VehicleConfig:
     return VehicleConfig.model_validate(load_yaml(path))
+
+
+def default_workers(workers: int | None = None) -> int:
+    """Cap pool size: each worker imports numpy/scipy/sklearn (~0.5 GB); 16 GB machines ran out with 24."""
+    return workers or max(1, min(8, (os.cpu_count() or 2) - 1))
 
 
 def config_hash(obj: Any) -> str:

@@ -21,7 +21,7 @@ from canguard.scenarios.benign import BENIGN_FAMILIES, benign_windows, frame_los
 from canguard.scenarios.faults import apply_fault, sample_fault_params
 from canguard.simulator.cycles import generate_cycle
 from canguard.simulator.sim import BenignSpec, simulate
-from canguard.utils.config import REPO_ROOT, config_hash, load_vehicle_config, load_yaml
+from canguard.utils.config import REPO_ROOT, config_hash, default_workers, load_vehicle_config, load_yaml
 
 ATTACK_FAMILIES = ("fixed_value", "constant_offset", "step", "replay")
 FAULT_FAMILIES = ("stuck_at", "dropout", "noise_increase", "drift")
@@ -197,7 +197,7 @@ def generate_dataset(profile: str, workers: int | None = None, store_frames: boo
     if workers == 1:
         results = [_build_and_store(a) for a in args]
     else:
-        with ProcessPoolExecutor(max_workers=workers or max(1, min(12, (__import__('os').cpu_count() or 2) - 1))) as ex:
+        with ProcessPoolExecutor(max_workers=default_workers(workers)) as ex:
             results = list(ex.map(_build_and_store, args, chunksize=4))
     rows = [r for res in results for r in manifest_rows(res["labels"], res["frames_sha"])]
     man = pd.DataFrame(rows)
