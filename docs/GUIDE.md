@@ -1,5 +1,7 @@
 # CAN-Guard learning guide
 
+[Project README](../README.md) · Learning guide · [Report](REPORT.md) · [Interview Q&A](INTERVIEW_QA.md) · [Raw results](results/results_summary.md)
+
 Read this to understand the whole project, stage by stage, with pointers to the code. After it, read
 [REPORT.md](REPORT.md) (the results) and practise with [INTERVIEW_QA.md](INTERVIEW_QA.md).
 
@@ -234,7 +236,7 @@ within 5 % are all kept in a **suspect set** and broken by the signed fit and by
 | `src/canguard/eval/` | Matching, metrics, training orchestration, report |
 | `src/canguard/pipeline.py`, `infer.py` | Command-line entry and per-drive inference |
 | `app/` | Streamlit dashboard |
-| `tests/` | 85 tests: codec, physics, simulator, injectors, metrics, classifier, dashboard |
+| `tests/` | 87 tests: codec, physics, simulator, injectors, metrics, classifier, dashboard |
 
 ## 7. Try it and show it
 
@@ -262,3 +264,6 @@ A good 5-minute walkthrough:
 `test_can_layer` (codec, CRC, DBC, round trip, jitter), `test_simulator` (closed-form physics, benign effects),
 `test_physics` (residuals on normal data, culprit localisation), `test_scenarios` (determinism, protocol tell-tales,
 labels), `test_classify` (end-to-end inference, no-leakage, features), `test_metrics`, `test_dashboard`.
+
+---
+Next: [REPORT.md](REPORT.md) for the results, then [INTERVIEW_QA.md](INTERVIEW_QA.md). Back to the [README](../README.md).

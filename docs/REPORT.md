@@ -1,5 +1,7 @@
 # CAN-Guard: telling sensor faults from cyberattacks on a CAN bus
 
+[Project README](../README.md) · [Learning guide](GUIDE.md) · Report · [Interview Q&A](INTERVIEW_QA.md) · [Raw results](results/results_summary.md)
+
 > All data in this report is **simulated**. No real vehicle was used. Every number comes from `docs/results/`,
 > produced by `python tasks.py all`.
 
@@ -70,6 +72,9 @@ called faults; none is called an attack.
 
 ![confusion](results/confusion_canguard_rf.png)
 
+Further figures: [time to detect](results/time_to_detect.png) (histogram by scenario class) and
+[attack precision-recall and ROC](results/pr_roc_attack.png) (attack vs rest, detected events).
+
 ## 6. What the results mean
 - **Physics is what finds the problems.** The timing-only IDS finds only 31 %, because attacker A2 sends correct
   counters and CRC. Physics-based detection finds 89 %.
@@ -97,6 +102,10 @@ repeated seeds; porting the residuals and a small tree to embedded C.
 ## 9. Reproduce
 ```powershell
 .venv\Scripts\python tasks.py all     # data, train, evaluate (about 2 min)
-.venv\Scripts\python tasks.py test    # 83 tests
+.venv\Scripts\python tasks.py test    # 87 tests
 ```
-Results are written to `docs/results/`. Everything is seeded and deterministic.
+Results are written to `docs/results/` (tables: [results_summary.md](results/results_summary.md)). Everything is
+seeded and deterministic.
+
+---
+Next: practise with [INTERVIEW_QA.md](INTERVIEW_QA.md), or go back to the [README](../README.md).

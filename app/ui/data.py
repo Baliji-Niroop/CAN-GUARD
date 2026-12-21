@@ -40,6 +40,8 @@ def artifacts(profile: str):
 def run_index(profile: str) -> pd.DataFrame:
     rows = []
     for p in sorted((data_dir(profile) / "runs").iterdir()):
+        if not (p / "labels.json").is_file():
+            continue
         lab = json.loads((p / "labels.json").read_text(encoding="utf-8"))
         sc = lab["scenarios"]
         main = next((s for s in sc if s["class"] in ("attack", "fault")), sc[0] if sc else None)
@@ -49,7 +51,8 @@ def run_index(profile: str) -> pd.DataFrame:
             "level": (main or {}).get("attacker_level") or "", "targets": ", ".join((main or {}).get("targets", [])[:3]),
             "n_scenarios": len(sc),
         })
-    return pd.DataFrame(rows)
+    cols = ["run_id", "split", "cycle", "duration_s", "what", "family", "level", "targets", "n_scenarios"]
+    return pd.DataFrame(rows, columns=cols)
 
 
 @dataclass

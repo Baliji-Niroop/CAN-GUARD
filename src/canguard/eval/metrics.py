@@ -69,7 +69,7 @@ def detection_summary(sc: pd.DataFrame, ev: pd.DataFrame, labels: dict, split: s
 
 
 def classification_summary(ev: pd.DataFrame, split: str) -> dict:
-    e = ev[ev["split"] == split]
+    e = ev[ev["split"] == split] if len(ev) else ev
     if not len(e):
         return {"macro_f1_4class": np.nan, "attack_vs_fault_macro_f1": np.nan, "n_events": 0}
     out = {"macro_f1_4class": f1_score(e["truth"], e["pred"], labels=CLASSES, average="macro", zero_division=0),
@@ -82,8 +82,11 @@ def classification_summary(ev: pd.DataFrame, split: str) -> dict:
 
 
 def confusion(ev: pd.DataFrame, split: str) -> pd.DataFrame:
-    e = ev[ev["split"] == split]
-    cm = confusion_matrix(e["truth"], e["pred"], labels=CLASSES)
+    e = ev[ev["split"] == split] if len(ev) else ev
+    if len(e):
+        cm = confusion_matrix(e["truth"], e["pred"], labels=CLASSES)
+    else:
+        cm = np.zeros((len(CLASSES), len(CLASSES)), dtype=int)
     return pd.DataFrame(cm, index=[f"true_{c}" for c in CLASSES], columns=[f"pred_{c}" for c in CLASSES])
 
 

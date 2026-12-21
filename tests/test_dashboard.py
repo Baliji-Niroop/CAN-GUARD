@@ -67,3 +67,13 @@ def test_results_every_metric_and_view():
         assert not at.exception, m
     at.radio[1].set_value("class_acc_all").run()
     assert not at.exception
+
+
+def test_run_index_tolerates_empty_and_stray_entries(tmp_path, monkeypatch):
+    import ui.data as d
+
+    (tmp_path / "runs").mkdir()
+    monkeypatch.setattr(d, "data_dir", lambda p: tmp_path)
+    assert "split" in d.run_index.__wrapped__("x").columns
+    (tmp_path / "runs" / ".DS_Store").write_text("x")
+    assert d.run_index.__wrapped__("x").empty

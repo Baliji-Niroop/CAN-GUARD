@@ -70,3 +70,9 @@ def test_benign_summary_and_culprit_summary():
     pf = M.per_family(sc)
     assert set(pf["family"]) == {"step", "stuck_at"}
     assert np.isclose(pf.set_index("family").loc["step", "recall"], 1.0)
+
+
+def test_empty_event_table_gives_empty_summaries():
+    ev = pd.DataFrame([])
+    assert M.classification_summary(ev, "test")["n_events"] == 0
+    assert (M.confusion(ev, "test").to_numpy() == 0).all()

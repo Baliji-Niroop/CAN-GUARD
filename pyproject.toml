@@ -10,9 +10,6 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 keywords = ["CAN bus", "intrusion detection", "automotive security", "anomaly detection", "simulation"]
-
-[project.urls]
-Repository = "https://github.com/Baliji-Niroop/CAN-GUARD"
 dependencies = [
   "numpy>=1.26",
   "pandas>=2.1",
@@ -32,6 +29,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.4"]
+
+[project.urls]
+Repository = "https://github.com/Baliji-Niroop/CAN-GUARD"
 
 [tool.setuptools.packages.find]
 where = ["src"]

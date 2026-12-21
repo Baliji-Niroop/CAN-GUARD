@@ -1,5 +1,7 @@
 # Interview and viva Q&A
 
+[Project README](../README.md) · [Learning guide](GUIDE.md) · [Report](REPORT.md) · Interview Q&A · [Raw results](results/results_summary.md)
+
 Practise these out loud. Every answer matches the project as built. Numbers are from `docs/results/` (simulated test
 split). Learn the stages first in [GUIDE.md](GUIDE.md). Only claim what you can explain: if you are asked about a
 part you did not build or cannot explain, say so and describe what you do understand.
@@ -228,3 +230,6 @@ engineering). For context only: this project is a research prototype, not a cert
 ## H. Questions you can ask them
 How does the team validate detectors without real attack data? Which CAN signals does the team trust most? How is
 false-alarm cost weighed against missed detections in production?
+
+---
+Back to the [README](../README.md), the [GUIDE](GUIDE.md) or the [REPORT](REPORT.md).

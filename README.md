@@ -1,5 +1,7 @@
 # CAN-Guard
 
+[![ci](https://github.com/Baliji-Niroop/CAN-GUARD/actions/workflows/ci.yml/badge.svg)](https://github.com/Baliji-Niroop/CAN-GUARD/actions/workflows/ci.yml)
+
 **Physics-based detection of sensor faults and cyberattacks on a simulated in-vehicle CAN bus.**
 When a signal looks wrong, CAN-Guard decides whether it is a **sensor fault**, an **attack**, or a harmless driving
 effect, and names the suspect signal.
@@ -39,7 +41,8 @@ Physics-based CAN intrusion detection already exists in the literature. This pro
 implementation with an honest evaluation, not a new invention.
 
 ## Results
-Held-out test drives, simulated (`docs/results/main_results.csv`):
+Held-out test drives, simulated ([`docs/results/main_results.csv`](docs/results/main_results.csv), full tables in
+[`results_summary.md`](docs/results/results_summary.md)):
 
 | System | Recall | False alarms / h | Attack-vs-fault macro-F1 |
 |---|---|---|---|
@@ -76,7 +79,7 @@ car would be harder. See [docs/REPORT.md](docs/REPORT.md).
 - **Deterministic data:** every drive is rebuilt from its spec and seed; tests check identical frames on rebuild.
 - **No leakage:** split seeds come from disjoint ranges; thresholds and model settings use validation data only; a
   test checks that test labels cannot influence training.
-- **Tests:** 85 tests (pytest) cover physics equations, the CAN codec, injectors, metrics, classifier inference and
+- **Tests:** 87 tests (pytest) cover physics equations, the CAN codec, injectors, metrics, classifier inference and
   every dashboard page. CI (GitHub Actions) runs lint, the quick pipeline and the tests on Linux, Windows and macOS.
 
 ## Run it
@@ -99,6 +102,7 @@ src/canguard/   simulator/ can_layer/ physics/ scenarios/ detect/ classify/ eval
 app/            Streamlit dashboard
 tests/          unit and integration tests
 docs/           GUIDE.md, REPORT.md, INTERVIEW_QA.md, results/ (generated tables and figures)
+.github/        CI workflow (lint, quick pipeline, tests on 3 operating systems)
 ```
 
 ## Documents
@@ -106,6 +110,7 @@ Read in this order:
 1. [docs/GUIDE.md](docs/GUIDE.md): learning guide, every stage explained with pointers to the code.
 2. [docs/REPORT.md](docs/REPORT.md): problem, method, experiments, results, limits.
 3. [docs/INTERVIEW_QA.md](docs/INTERVIEW_QA.md): interview and viva questions with answers.
+4. [docs/results/results_summary.md](docs/results/results_summary.md): the generated result tables behind every number.
 
 ## Ethics
 Attack code only edits frames of this simulator (an in-memory table or `python-can`'s *virtual* bus). It has no real
