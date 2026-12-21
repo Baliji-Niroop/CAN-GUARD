@@ -76,7 +76,7 @@ car would be harder. See [docs/REPORT.md](docs/REPORT.md).
 - **Deterministic data:** every drive is rebuilt from its spec and seed; tests check identical frames on rebuild.
 - **No leakage:** split seeds come from disjoint ranges; thresholds and model settings use validation data only; a
   test checks that test labels cannot influence training.
-- **Tests:** 84 tests (pytest) cover physics equations, the CAN codec, injectors, metrics, classifier inference and
+- **Tests:** 85 tests (pytest) cover physics equations, the CAN codec, injectors, metrics, classifier inference and
   every dashboard page. CI (GitHub Actions) runs lint, the quick pipeline and the tests on Linux, Windows and macOS.
 
 ## Run it

@@ -218,7 +218,7 @@ within 5 % are all kept in a **suspect set** and broken by the signed fit and by
 | Culprit top-1 (single signal) | 0.77 |
 | Weakest | stuck-at faults 60 % detected; dropout culprit 43 % |
 | Benign events called attack | 0 of 199 |
-| Tests | 84 |
+| Tests | 85 |
 
 ## 6. Code map
 
@@ -234,7 +234,7 @@ within 5 % are all kept in a **suspect set** and broken by the signed fit and by
 | `src/canguard/eval/` | Matching, metrics, training orchestration, report |
 | `src/canguard/pipeline.py`, `infer.py` | Command-line entry and per-drive inference |
 | `app/` | Streamlit dashboard |
-| `tests/` | 84 tests: codec, physics, simulator, injectors, metrics, classifier, dashboard |
+| `tests/` | 85 tests: codec, physics, simulator, injectors, metrics, classifier, dashboard |
 
 ## 7. Try it and show it
 

@@ -204,7 +204,7 @@ Every drive is rebuilt from its spec and seed; a test asserts identical frames o
 `requirements-lock.txt`.
 
 **40. How is the code tested and checked?**
-84 pytest tests (physics equations, codec, injectors, metrics, inference, dashboard) and ruff for linting. CI runs
+85 pytest tests (physics equations, codec, injectors, metrics, inference, dashboard) and ruff for linting. CI runs
 lint, the quick pipeline and the tests on Linux, Windows and macOS.
 
 **41. Is the attack code dangerous?**
