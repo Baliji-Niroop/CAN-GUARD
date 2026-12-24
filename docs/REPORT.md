@@ -50,7 +50,7 @@ small, reproducible version and measures it honestly.
 ## 5. Results (test split)
 | System | Recall | Event precision | False alarms / h | Median time to detect | Attack-vs-fault macro-F1 | 4-class macro-F1 |
 |---|---|---|---|---|---|---|
-| Timing-only IDS | 0.31 | 1.00 | 0.00 | 0.07 s | 0.46 | 0.20 |
+| Timing-only IDS | 0.31 | 1.00 | 0.00 | 0.07 s | 0.45 | 0.20 |
 | Physics + rules | 0.89 | 0.95 | 0.00 | 0.16 s | 0.53 | 0.18 |
 | Physics + decision tree | 0.89 | 0.95 | 0.00 | 0.16 s | 0.76 | 0.72 |
 | Physics + random forest | 0.89 | 0.95 | 0.00 | 0.16 s | 0.92 | 0.90 |

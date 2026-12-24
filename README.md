@@ -50,7 +50,7 @@ Held-out test drives, simulated ([`docs/results/main_results.csv`](docs/results/
 
 | System | Recall | False alarms / h | Attack-vs-fault macro-F1 |
 |---|---|---|---|
-| Timing-only IDS (counter, CRC) | 0.31 | 0.00 | 0.46 |
+| Timing-only IDS (counter, CRC) | 0.31 | 0.00 | 0.45 |
 | Physics + hand-written rules | 0.89 | 0.00 | 0.53 |
 | Physics + decision tree | 0.89 | 0.00 | 0.76 |
 | **Physics + random forest** | **0.89** | **0.00** | **0.92** |
