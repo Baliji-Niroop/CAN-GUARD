@@ -9,6 +9,10 @@ effect, and names the suspect signal.
 > **Simulated data only.** Every signal, attack, fault and result comes from the simulator in this repository.
 > Nothing was run on a real vehicle. Defensive research.
 
+![CAN-Guard dashboard: a simulated attack on engine speed, identified correctly](docs/images/dashboard.png)
+
+*A simulated drive: the engine speed signal is forged, and CAN-Guard labels it an attack.*
+
 ## Why
 The CAN bus inside a car has no sender authentication, so a compromised unit can send a believable fake value such
 as "speed = 0". Sensors also fail. Both look like a number that makes no sense, but the response differs: an attack
@@ -86,6 +90,8 @@ car would be harder. See [docs/REPORT.md](docs/REPORT.md).
 Needs Python 3.11 or newer (developed and tested on 3.12, Windows).
 
 ```powershell
+git clone https://github.com/Baliji-Niroop/CAN-GUARD.git
+cd CAN-GUARD
 python -m venv .venv
 .venv\Scripts\python tasks.py setup       # install pinned dependencies
 .venv\Scripts\python tasks.py all         # simulate, train, evaluate: about 2 min
