@@ -84,7 +84,8 @@ car would be harder. See [docs/REPORT.md](docs/REPORT.md).
 - **No leakage:** split seeds come from disjoint ranges; thresholds and model settings use validation data only; a
   test checks that test labels cannot influence training.
 - **Tests:** 87 tests (pytest) cover physics equations, the CAN codec, injectors, metrics, classifier inference and
-  every dashboard page. CI (GitHub Actions) runs lint, the quick pipeline and the tests on Linux, Windows and macOS.
+  every dashboard page. CI (GitHub Actions) runs lint, the quick pipeline and the tests on Linux and
+  Windows for every change; a macOS run can be started by hand.
 
 ## Run it
 Needs Python 3.11 or newer (developed and tested on 3.12, Windows).
@@ -108,7 +109,7 @@ src/canguard/   simulator/ can_layer/ physics/ scenarios/ detect/ classify/ eval
 app/            Streamlit dashboard
 tests/          unit and integration tests
 docs/           GUIDE.md, REPORT.md, results/ (generated tables and figures)
-.github/        CI workflow (lint, quick pipeline, tests on 3 operating systems)
+.github/        CI workflow (lint, quick pipeline, tests on Linux and Windows, macOS on demand)
 ```
 
 ## Documents
