@@ -16,10 +16,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python tasks.py setup
+      # CVE-2026-137940: crash in Pillow's ImageMath, which this project does not use.
+      # No fixed release existed on 2026-12-24. Remove the exception once Pillow is patched.
       - name: Dependency vulnerability scan
         run: |
           python -m pip install pip-audit
-          python -m pip_audit -r requirements-lock.txt --no-deps --disable-pip
+          python -m pip_audit -r requirements-lock.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940
       - name: Lint
         run: python tasks.py lint
       - name: Quick pipeline
