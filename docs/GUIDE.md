@@ -1,9 +1,9 @@
 # CAN-Guard learning guide
 
-[Project README](../README.md) · Learning guide · [Report](REPORT.md) · [Interview Q&A](INTERVIEW_QA.md) · [Raw results](results/results_summary.md)
+[Project README](../README.md) · Learning guide · [Report](REPORT.md) · [Raw results](results/results_summary.md)
 
 Read this to understand the whole project, stage by stage, with pointers to the code. After it, read
-[REPORT.md](REPORT.md) (the results) and practise with [INTERVIEW_QA.md](INTERVIEW_QA.md).
+[REPORT.md](REPORT.md) (the results).
 
 All data is **simulated**. Numbers quoted here come from `docs/results/` (test split) or from `configs/`.
 
@@ -266,4 +266,4 @@ A good 5-minute walkthrough:
 labels), `test_classify` (end-to-end inference, no-leakage, features), `test_metrics`, `test_dashboard`.
 
 ---
-Next: [REPORT.md](REPORT.md) for the results, then [INTERVIEW_QA.md](INTERVIEW_QA.md). Back to the [README](../README.md).
+Next: [REPORT.md](REPORT.md) for the results. Back to the [README](../README.md).

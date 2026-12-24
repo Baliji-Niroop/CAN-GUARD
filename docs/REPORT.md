@@ -1,6 +1,6 @@
 # CAN-Guard: telling sensor faults from cyberattacks on a CAN bus
 
-[Project README](../README.md) · [Learning guide](GUIDE.md) · Report · [Interview Q&A](INTERVIEW_QA.md) · [Raw results](results/results_summary.md)
+[Project README](../README.md) · [Learning guide](GUIDE.md) · Report · [Raw results](results/results_summary.md)
 
 > All data in this report is **simulated**. No real vehicle was used. Every number comes from `docs/results/`,
 > produced by `python tasks.py all`.
@@ -108,4 +108,4 @@ Results are written to `docs/results/` (tables: [results_summary.md](results/res
 seeded and deterministic.
 
 ---
-Next: practise with [INTERVIEW_QA.md](INTERVIEW_QA.md), or go back to the [README](../README.md).
+Go back to the [README](../README.md).

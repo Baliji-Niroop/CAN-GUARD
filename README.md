@@ -101,7 +101,7 @@ configs/        vehicle, CAN messages (and DBC), scenarios, experiment settings
 src/canguard/   simulator/ can_layer/ physics/ scenarios/ detect/ classify/ eval/ pipeline.py infer.py
 app/            Streamlit dashboard
 tests/          unit and integration tests
-docs/           GUIDE.md, REPORT.md, INTERVIEW_QA.md, results/ (generated tables and figures)
+docs/           GUIDE.md, REPORT.md, results/ (generated tables and figures)
 .github/        CI workflow (lint, quick pipeline, tests on 3 operating systems)
 ```
 
@@ -109,8 +109,7 @@ docs/           GUIDE.md, REPORT.md, INTERVIEW_QA.md, results/ (generated tables
 Read in this order:
 1. [docs/GUIDE.md](docs/GUIDE.md): learning guide, every stage explained with pointers to the code.
 2. [docs/REPORT.md](docs/REPORT.md): problem, method, experiments, results, limits.
-3. [docs/INTERVIEW_QA.md](docs/INTERVIEW_QA.md): interview and viva questions with answers.
-4. [docs/results/results_summary.md](docs/results/results_summary.md): the generated result tables behind every number.
+3. [docs/results/results_summary.md](docs/results/results_summary.md): the generated result tables behind every number.
 
 ## Ethics
 Attack code only edits frames of this simulator (an in-memory table or `python-can`'s *virtual* bus). It has no real
